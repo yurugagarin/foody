@@ -47,7 +47,7 @@ KURALLAR:
 - Her malzeme GRAM cinsinden olsun ("1 adet", "1 diş", "1 yemek kaşığı", ml gibi ölçüleri yaklaşık grama çevir).
 - Bütün gramlar ÇİĞ / KURU ağırlık olsun.
 - Her malzeme için 100 gramdaki kcal, protein, karbonhidrat ve yağ değerlerini ver (ondalık için nokta).
-- Aynı malzemeyi her tarifte AYNI isimle yaz.
+- Malzemeleri ürün bazında yaz: markalı ürünlerde tam ürün adını marka ve marketle ver (ör. "Speisequark %20 (Milbona, Lidl)"). Aynı ürünü her tarifte birebir aynı adla yaz; farklı marka ya da ürünü (ör. Magerquark) ayrı adla yaz, genel isimle birleştirme. Her ürünün 100 g değerleri kendi etiketinden olsun.
 - Tuz, karabiber gibi kalorisi önemsiz baharatlar için 100 g değerlerini 0 ver.
 - Adımlarda süre (dakika) ve derece (°C) varsa ayrı alanlara koy.
 - Tarifi daha önce yaptıysam ve konuştuysak "denemeler" alanına yaz, bilmiyorsan boş bırak.

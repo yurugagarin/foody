@@ -151,6 +151,21 @@ describe('repo', () => {
   });
 });
 
+describe('ingredients are products', () => {
+  beforeEach(async () => {
+    await Promise.all(db.tables.map((t) => t.clear()));
+  });
+
+  it('keeps different quarks apart and reuses only the exact same product', async () => {
+    const q = (ad: string, kcal: number) => ({ ad, gram: 100, her_100g: { kcal, protein: 11, karb: 3.6, yag: 4.4 } });
+    const one = { ad: 'A', malzemeler: [q('Speisequark %20 (Milbona, Lidl)', 98), q('Magerquark', 67)] };
+    const two = { ad: 'B', malzemeler: [q('speisequark %20 (milbona, lidl)', 98), q('Speisequark %40 (Milbona, Lidl)', 160)] };
+    await applyImport(parseImport(JSON.stringify({ tarifler: [one, two] })).recipes, {});
+    const lib = (await db.ingredients.toArray()).map((i) => [i.ad, i.kcal]).sort();
+    expect(lib).toEqual([['Magerquark', 67], ['Speisequark %20 (Milbona, Lidl)', 98], ['Speisequark %40 (Milbona, Lidl)', 160]]);
+  });
+});
+
 describe('editing an attempt', () => {
   beforeEach(async () => {
     await Promise.all(db.tables.map((t) => t.clear()));

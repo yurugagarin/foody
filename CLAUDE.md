@@ -8,7 +8,7 @@ Kullanıcı tarifi Claude sohbetinde `AI_PROMPT` formatında (bkz. `src/lib/impo
 
 1. Tarifi `src/seed-data.json` içindeki `tarifler` listesinin **sonuna** ekle ve benzersiz, değişmeyecek bir `"kod"` ver (ör. `"kakaolu-yulaf"`). Mevcut tariflerin `kod`'larını asla değiştirme.
 2. Kontrol et: her malzemede gram ve `her_100g` var mı; toplam `kontrol_toplam` ile tutuyor mu (`npm test` dört tarif için bunu yapar; yenisi için hesaplayıp kullanıcıya söyle). `porsiyon` tarifin kaç porsiyonluk yapıldığıdır; uygulama "Kaç porsiyona böldün?" ile 1 porsiyonun gramını ve kalorisini verir. Köfte/dilim sayısıyla hesap yapılmaz (`birim` alanı kullanılmıyor).
-3. Malzeme adlarını kütüphanedeki mevcut adlarla aynı yaz (ör. "Zeytinyağı", "Kakao", "Whey protein tozu"), yoksa aynı malzeme iki kez kaydolur.
+3. Malzemeler **ürün bazında** tutulur: kullanıcının verdiği malzeme adını **olduğu gibi** kullan, genel isme çevirme ya da başka bir ürünle birleştirme (ör. "Speisequark %20 (Milbona, Lidl)" ≠ "Magerquark"; "Barilla penne" adı verildiyse "Makarna" yapma). Eşleştirme tam ada göre yapılır (`normName`: sadece büyük/küçük harf ve boşluk farkı yok sayılır); aynı tam ad = aynı ürün = aynı 100 g değerleri. Yazım farkı yüzünden aynı ürün iki kez oluşacaksa (ör. "Tavuk göğsü" / "Tavuk Göğüs") kullanıcıya sor.
 4. `npm test && npm run build`, sonra commit ve `main`'e push (kullanıcı `main`'e doğrudan göndermeye izin verdi). Actions siteyi yayınlar.
 
 Uygulama açılışta `syncSeed()` (`src/lib/seed.ts`) ile cihaza henüz gelmemiş tarifleri ekler; silinen tarif geri gelmez, kullanıcının düzenlemeleri ve malzeme değerleri ezilmez. Bu yüzden mevcut bir tarifi seed dosyasında değiştirmek cihazlardaki kopyayı **güncellemez**; kullanıcı onu uygulamadan düzenler.

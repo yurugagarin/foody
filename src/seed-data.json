@@ -906,6 +906,178 @@
         "karb": 81.9,
         "yag": 11.6
       }
+    },
+    {
+      "kod": "tavuklu-mantarli-makarna-quark",
+      "ad": "Tavuklu Mantarlı Makarna (Quark Soslu)",
+      "kategori": "Ana yemek",
+      "porsiyon": 1,
+      "sure_dk": 25,
+      "kaynak": "Yapay zekâ sohbeti",
+      "etiketler": [
+        "tava",
+        "yüksek protein",
+        "kremasız"
+      ],
+      "malzemeler": [
+        {
+          "ad": "Tavuk göğsü",
+          "gram": 300,
+          "her_100g": {
+            "kcal": 110,
+            "protein": 23,
+            "karb": 0,
+            "yag": 1.5
+          },
+          "not": "Çiğ, 2 cm kuşbaşı"
+        },
+        {
+          "ad": "Makarna",
+          "gram": 100,
+          "her_100g": {
+            "kcal": 359,
+            "protein": 13,
+            "karb": 71,
+            "yag": 2
+          },
+          "not": "Barilla penne, kuru"
+        },
+        {
+          "ad": "Mantar",
+          "gram": 200,
+          "her_100g": {
+            "kcal": 22,
+            "protein": 3.1,
+            "karb": 0.6,
+            "yag": 0.3
+          },
+          "not": "Champignon, dilimlenmiş"
+        },
+        {
+          "ad": "Speisequark %20 (Milbona, Lidl)",
+          "gram": 100,
+          "her_100g": {
+            "kcal": 98,
+            "protein": 11,
+            "karb": 3.6,
+            "yag": 4.4
+          },
+          "not": "Milbona Faire Haltung Speisequark, 20% Fett i. Tr., 250 g mavi kutu, Lidl. Magerquark değil. Krema yerine."
+        },
+        {
+          "ad": "Grana Padano (Milbona, Lidl)",
+          "gram": 10,
+          "her_100g": {
+            "kcal": 398,
+            "protein": 33,
+            "karb": 0,
+            "yag": 29
+          },
+          "not": "Milbona Grana Padano, italienischer Hartkäse, 16 ay olgunlaştırılmış, kırmızı paket, Lidl"
+        },
+        {
+          "ad": "Sarımsak",
+          "gram": 5,
+          "her_100g": {
+            "kcal": 149,
+            "protein": 6.4,
+            "karb": 33,
+            "yag": 0.5
+          },
+          "not": "1 diş, ezilmiş"
+        },
+        {
+          "ad": "Zeytinyağı",
+          "gram": 5,
+          "her_100g": {
+            "kcal": 884,
+            "protein": 0,
+            "karb": 0,
+            "yag": 100
+          },
+          "not": "1 tatlı kaşığı"
+        },
+        {
+          "ad": "Tuz",
+          "gram": 3,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": "Haşlama suyuna ayrıca 1 yemek kaşığı"
+        },
+        {
+          "ad": "Karabiber",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        }
+      ],
+      "adimlar": [
+        {
+          "sira": 1,
+          "metin": "Büyük bir tencerede 2 litre suyu en yüksek ateşe koy.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 2,
+          "metin": "Tavuğu kâğıt havluyla kurula, 2 cm kuşbaşı doğra, tuz ve karabiber serp. Mantarı dilimle, sarımsağı ez. Quark'ı (Milbona Speisequark %20, Lidl) bir kâseye alıp tezgâhta beklet.",
+          "sure_dk": 5,
+          "derece_c": null
+        },
+        {
+          "sira": 3,
+          "metin": "Yapışmaz tavayı orta-yüksek ateşte ısıt, zeytinyağını koy. Tavuğu hiç oynatmadan pişir, sonra çevirip içi tamamen pişene kadar devam et. Tabağa al, tavayı yıkama.",
+          "sure_dk": 7,
+          "derece_c": null
+        },
+        {
+          "sira": 4,
+          "metin": "Su kaynayınca 1 yemek kaşığı tuz ekle. Makarnayı paketteki süreden 1 dakika eksik haşla.",
+          "sure_dk": 10,
+          "derece_c": null
+        },
+        {
+          "sira": 5,
+          "metin": "Makarna haşlanırken aynı tavada mantarı yüksek ateşte pişir. Hemen karıştırma, kahverengileşmesini bekle. Sarımsağı son 1 dakikada ekle.",
+          "sure_dk": 7,
+          "derece_c": null
+        },
+        {
+          "sira": 6,
+          "metin": "Süzmeden önce 1 çay bardağı haşlama suyu ayır. Bunun yarısıyla quark'ı kâsede pürüzsüz olana kadar çırp.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 7,
+          "metin": "Ocağı kapat. Makarnayı ve tavuğu tavaya al, quark karışımını ekleyip karıştır.",
+          "sure_dk": 1,
+          "derece_c": null
+        },
+        {
+          "sira": 8,
+          "metin": "Grana Padano'yu (Milbona, Lidl, kırmızı paket) üstüne rendeleyip karıştır. Karabiber serp. Kuru kalırsa kalan haşlama suyundan ekle, tuzunu kontrol et.",
+          "sure_dk": null,
+          "derece_c": null
+        }
+      ],
+      "notlar": "Quark kaynarsa kesilir, sosu ocak kapalıyken ekle. Ocağı tekrar açacaksan kısık ateşte en fazla 1 dakika tut. Soğuk quark'ı doğrudan sıcak tavaya atma, önce haşlama suyuyla çırp. Quark: Milbona Speisequark %20 (Lidl), Magerquark değil. Peynir: Milbona Grana Padano (Lidl). Peynirsiz yaparsan 40 kcal, zeytinyağısız yaparsan 44 kcal düşer.",
+      "denemeler": [],
+      "kontrol_toplam": {
+        "kcal": 922.5,
+        "protein": 102.8,
+        "karb": 77.5,
+        "yag": 19.4
+      }
     }
   ]
 }
