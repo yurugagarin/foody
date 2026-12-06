@@ -30,7 +30,7 @@ async function ensureIngredient(ad: string, v: Per100, temel = false): Promise<I
 }
 
 /** In one recipe, use `to` instead of `fromName` (recipe, today's grams and past attempts). */
-async function swapIngredient(recipeName: string, fromName: string, to: Ingredient, opts: { not?: string; steps?: [string, string][] } = {}): Promise<void> {
+export async function swapIngredient(recipeName: string, fromName: string, to: Ingredient, opts: { not?: string; steps?: [string, string][] } = {}): Promise<void> {
   const recipe = (await db.recipes.toArray()).find((r) => normName(r.ad) === normName(recipeName));
   const from = await ingredientByName(fromName);
   if (!recipe || !from || from.id === to.id) return;
@@ -60,6 +60,8 @@ async function swapIngredient(recipeName: string, fromName: string, to: Ingredie
 
 export const KIYMA_13: Per100 = { kcal: 195, protein: 19.5, karb: 0, yag: 13 };
 export const ZEYTINYAGI: Per100 = { kcal: 884, protein: 0, karb: 0, yag: 100 };
+export const SPREY: Per100 = { kcal: 820, protein: 0, karb: 0, yag: 91 };
+export const MUSAKKA = 'Patlıcan Musakka (fırın patlıcan + tava kıyma)';
 export const MUSAKKA_STEPS: [string, string][] = [
   [
     'Tepsiye yağlı kâğıt ser ve sprey sık. Patlıcanları tek kat yay, üzerlerine de sprey sık. Fırında pişir, yarısında bir kez karıştır.',
@@ -78,13 +80,18 @@ export const MIGRATIONS: Migration[] = [
     }
   },
   {
-    // 2026-12-06: the moussaka uses normal olive oil, not spray.
-    id: 'musakka-zeytinyagi',
+    // 2026-12-06: a correction "musakka-zeytinyagi" wrongly replaced the moussaka's
+    // oil spray with olive oil (the user does use spray). Put the spray back on
+    // devices where it ran; elsewhere this finds no olive oil in the recipe and does nothing.
+    id: 'musakka-sprey-geri',
     run: async () => {
-      const to = await ensureIngredient('Zeytinyağı', ZEYTINYAGI, true);
-      await swapIngredient('Patlıcan Musakka (fırın patlıcan + tava kıyma)', 'Yağ spreyi (zeytinyağı)', to, {
-        not: 'Tepsi, patlıcan ve tava için',
-        steps: MUSAKKA_STEPS
+      const recipe = (await db.recipes.toArray()).find((r) => normName(r.ad) === normName(MUSAKKA));
+      const oil = await ingredientByName('Zeytinyağı');
+      if (!recipe || !oil || !recipe.malzemeler.some((m) => m.ingId === oil.id)) return;
+      const spray = await ensureIngredient('Yağ spreyi (zeytinyağı)', SPREY, true);
+      await swapIngredient(MUSAKKA, 'Zeytinyağı', spray, {
+        not: 'yaklaşık 8 sıkış, tepsi + patlıcan + tava',
+        steps: MUSAKKA_STEPS.map(([before, after]) => [after, before] as [string, string])
       });
     }
   }

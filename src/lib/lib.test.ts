@@ -8,7 +8,7 @@ import { matchPantry } from './pantry';
 import { applyImport, resolveIngredients, saveRecipe, addAttempt, updateAttempt } from './repo';
 import { db } from '../db';
 import { syncSeed } from './seed';
-import { runMigrations, MUSAKKA_STEPS } from './migrations';
+import { runMigrations, swapIngredient, MUSAKKA, MUSAKKA_STEPS } from './migrations';
 import type { Ingredient } from '../types';
 
 describe('importer', () => {
@@ -215,53 +215,70 @@ describe('one-time corrections on a device', () => {
     await Promise.all(db.tables.map((t) => t.clear()));
   });
 
-  /** The seed as it was delivered before the 2026-12-06 corrections. */
+  /** The seed as delivered before the köfte correction (köfte with %10 mince). */
   function oldSeed() {
     const d = JSON.parse(JSON.stringify(seed));
-    for (const t of d.tarifler) {
-      for (const m of t.malzemeler) {
+    for (const t of d.tarifler)
+      for (const m of t.malzemeler)
         if (t.kod === 'lokanta-kofte' && m.ad === 'Dana kıyma %13 yağlı') Object.assign(m, { ad: 'Kıyma (%10 yağlı)', her_100g: { kcal: 176, protein: 20, karb: 0, yag: 10 } });
-        if (t.kod === 'patlican-musakka' && m.ad === 'Zeytinyağı') Object.assign(m, { ad: 'Yağ spreyi (zeytinyağı)', her_100g: { kcal: 820, protein: 0, karb: 0, yag: 91 } });
-      }
-      if (t.kod === 'patlican-musakka') for (const st of t.adimlar) for (const [before, after] of MUSAKKA_STEPS) if (st.metin === after) st.metin = before;
-    }
     return d;
   }
 
-  it('köfte gets %13 mince and moussaka normal olive oil, keeping the user\'s grams', async () => {
+  it('köfte gets %13 mince keeping the user\'s grams; the moussaka keeps its spray', async () => {
     await syncSeed(oldSeed());
     const kofte = (await db.recipes.toArray()).find((r) => r.ad.startsWith('Lokanta'))!;
     const k10 = (await db.ingredients.toArray()).find((i) => i.ad === 'Kıyma (%10 yağlı)')!;
     await db.plates.put({ recipeId: kofte.id, grams: { [k10.id]: 540 }, parts: 4, updatedAt: 1 });
     await addAttempt({ recipeId: kofte.id, tarih: '2026-12-01', puan: 8, gramlar: { [k10.id]: 520 } });
 
-    expect(await runMigrations()).toEqual(['kofte-kiyma-13', 'musakka-zeytinyagi']);
+    expect(await runMigrations()).toEqual(['kofte-kiyma-13', 'musakka-sprey-geri']);
     expect(await runMigrations()).toEqual([]);
 
     const ings = await db.ingredients.toArray();
     const k13 = ings.find((i) => i.ad === 'Dana kıyma %13 yağlı')!;
-    const zy = ings.filter((i) => i.ad === 'Zeytinyağı');
     expect(ings.some((i) => i.ad === 'Kıyma (%10 yağlı)')).toBe(false);
-    expect(ings.some((i) => i.ad === 'Yağ spreyi (zeytinyağı)')).toBe(false);
-    expect(zy.length).toBe(1);
-
     const k = (await db.recipes.get(kofte.id))!;
     expect(k.malzemeler.find((m) => m.ingId === k13.id)?.gram).toBe(500);
     expect((await db.plates.get(kofte.id))!.grams).toEqual({ [k13.id]: 540 });
     expect((await db.attempts.where('recipeId').equals(kofte.id).toArray()).find((a) => a.puan === 8)!.gramlar).toEqual({ [k13.id]: 520 });
 
+    const spray = ings.find((i) => i.ad === 'Yağ spreyi (zeytinyağı)')!;
     const mus = (await db.recipes.toArray()).find((r) => r.ad.startsWith('Patlıcan'))!;
-    expect(mus.malzemeler.find((m) => m.ingId === zy[0].id)?.gram).toBe(2);
-    expect(mus.adimlar[1].metin).toContain('zeytinyağı sür');
-    expect(mus.adimlar[2].metin).toBe('Tavaya biraz zeytinyağı koy, soğanı kavur.');
+    expect(mus.malzemeler.find((m) => m.ingId === spray.id)?.gram).toBe(2);
+    expect(mus.adimlar[2].metin).toBe('Tavaya sprey sık, soğanı kavur.');
   });
 
-  it('a new device gets the corrected recipes directly and nothing to fix', async () => {
+  it('puts the spray back where the wrong olive-oil correction already ran', async () => {
+    await syncSeed();
+    const oil = await ensureOil();
+    await swapIngredient(MUSAKKA, 'Yağ spreyi (zeytinyağı)', oil, { not: 'Tepsi, patlıcan ve tava için', steps: MUSAKKA_STEPS });
+    await db.meta.put({ key: 'migrations', value: ['kofte-kiyma-13', 'musakka-zeytinyagi'] });
+    const mus0 = (await db.recipes.toArray()).find((r) => r.ad === MUSAKKA)!;
+    await db.plates.put({ recipeId: mus0.id, grams: { [oil.id]: 3 }, updatedAt: 1 });
+
+    expect(await runMigrations()).toEqual(['musakka-sprey-geri']);
+    const ings = await db.ingredients.toArray();
+    const spray = ings.find((i) => i.ad === 'Yağ spreyi (zeytinyağı)')!;
+    expect(spray).toMatchObject({ kcal: 820, yag: 91 });
+    const mus = (await db.recipes.get(mus0.id))!;
+    expect(mus.malzemeler.find((m) => m.ingId === spray.id)).toMatchObject({ gram: 2, not: 'yaklaşık 8 sıkış, tepsi + patlıcan + tava' });
+    expect(mus.malzemeler.some((m) => m.ingId === oil.id)).toBe(false);
+    expect(mus.adimlar[2].metin).toBe('Tavaya sprey sık, soğanı kavur.');
+    expect((await db.plates.get(mus0.id))!.grams).toEqual({ [spray.id]: 3 });
+    // Olive oil stays: the other recipes use it.
+    expect(ings.filter((i) => i.ad === 'Zeytinyağı').length).toBe(1);
+  });
+
+  it('a new device gets the corrected recipes directly', async () => {
     await syncSeed();
     await runMigrations();
     const names = (await db.ingredients.toArray()).map((i) => i.ad);
     expect(names.filter((n) => n === 'Dana kıyma %13 yağlı').length).toBe(1);
     expect(names).not.toContain('Kıyma (%10 yağlı)');
-    expect(names).not.toContain('Yağ spreyi (zeytinyağı)');
+    expect(names).toContain('Yağ spreyi (zeytinyağı)');
   });
+
+  async function ensureOil() {
+    return (await db.ingredients.toArray()).find((i) => i.ad === 'Zeytinyağı')!;
+  }
 });
