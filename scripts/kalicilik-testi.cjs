@@ -24,15 +24,15 @@ function check(ok, label, got) {
   await p.click('a.tile >> text=Lokanta Usulü Yumuşak Köfte');
   await p.waitForTimeout(600);
   const recipe = new URL(p.url()).hash;
-  await p.click(V('[aria-label="Kıyma (%10 yağlı) artır"]'));
-  await p.click(V('[aria-label="Kıyma (%10 yağlı) artır"]'));
+  await p.click(V('[aria-label="Dana kıyma %13 yağlı artır"]'));
+  await p.click(V('[aria-label="Dana kıyma %13 yağlı artır"]'));
   await p.click(V('[aria-label="Porsiyon sayısını artır"]'));
   await p.fill(V('#pismis'), '700');
   await p.waitForTimeout(400);
   await p.close();
 
   p = await open(recipe);
-  check((await p.inputValue(V('[aria-label="Kıyma (%10 yağlı) gram"]'))) === '520', 'kapatıp açınca kıyma gramı duruyor', await p.inputValue(V('[aria-label="Kıyma (%10 yağlı) gram"]')));
+  check((await p.inputValue(V('[aria-label="Dana kıyma %13 yağlı gram"]'))) === '520', 'kapatıp açınca kıyma gramı duruyor', await p.inputValue(V('[aria-label="Dana kıyma %13 yağlı gram"]')));
   check((await p.inputValue(V('#pismis'))) === '700', 'pişmiş ağırlık duruyor', await p.inputValue(V('#pismis')));
   check((await p.locator(V('text=/^5$/')).count()) > 0, 'porsiyon sayısı (5) duruyor');
   check((await p.locator(V('text=Girdiklerin telefona kaydedildi')).count()) > 0, '"kaydedildi" yazısı görünüyor');
@@ -51,11 +51,11 @@ function check(ok, label, got) {
   check((await p.inputValue(V('input[inputmode="numeric"] >> nth=0'))) === '200', 'derece duruyor');
   await p.click(V('text=Denemeyi kaydet'));
   await p.waitForTimeout(700);
-  check((await p.inputValue(V('[aria-label="Kıyma (%10 yağlı) gram"]'))) === '520', 'kaydettikten sonra da bu seferki gram duruyor');
+  check((await p.inputValue(V('[aria-label="Dana kıyma %13 yağlı gram"]'))) === '520', 'kaydettikten sonra da bu seferki gram duruyor');
   check((await p.locator(V('text=Kıymayı 520 g yaptım')).count()) > 0, 'not denemeye yazıldı');
   await p.click(V('button:has-text("Her zamanki")'));
   await p.waitForTimeout(400);
-  check((await p.inputValue(V('[aria-label="Kıyma (%10 yağlı) gram"]'))) === '500', '"Her zamanki" (onaylayınca) 500 g’a döner');
+  check((await p.inputValue(V('[aria-label="Dana kıyma %13 yağlı gram"]'))) === '500', '"Her zamanki" (onaylayınca) 500 g’a döner');
   await p.close();
 
   p = await open(recipe);

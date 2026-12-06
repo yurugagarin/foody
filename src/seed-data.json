@@ -211,13 +211,13 @@
       ],
       "malzemeler": [
         {
-          "ad": "Kıyma (%10 yağlı)",
+          "ad": "Dana kıyma %13 yağlı",
           "gram": 500,
           "her_100g": {
-            "kcal": 176,
-            "protein": 20,
+            "kcal": 195,
+            "protein": 19.5,
             "karb": 0,
-            "yag": 10
+            "yag": 13
           },
           "not": ""
         },
@@ -406,10 +406,10 @@
         }
       ],
       "kontrol_toplam": {
-        "kcal": 1030.5,
-        "protein": 103.3,
+        "kcal": 1125.5,
+        "protein": 100.8,
         "karb": 20.8,
-        "yag": 56.1
+        "yag": 71.1
       }
     },
     {
@@ -1169,15 +1169,15 @@
           "not": "3 diş"
         },
         {
-          "ad": "Yağ spreyi (zeytinyağı)",
+          "ad": "Zeytinyağı",
           "gram": 2,
           "her_100g": {
-            "kcal": 820,
+            "kcal": 884,
             "protein": 0,
             "karb": 0,
-            "yag": 91
+            "yag": 100
           },
-          "not": "yaklaşık 8 sıkış, tepsi + patlıcan + tava"
+          "not": "Tepsi, patlıcan ve tava için"
         },
         {
           "ad": "Tuz",
@@ -1244,13 +1244,13 @@
         },
         {
           "sira": 2,
-          "metin": "Tepsiye yağlı kâğıt ser ve sprey sık. Patlıcanları tek kat yay, üzerlerine de sprey sık. Fırında pişir, yarısında bir kez karıştır.",
+          "metin": "Tepsiye yağlı kâğıt ser ve biraz zeytinyağı sür. Patlıcanları tek kat yay, üzerlerine de az zeytinyağı gezdir. Fırında pişir, yarısında bir kez karıştır.",
           "sure_dk": 30,
           "derece_c": 200
         },
         {
           "sira": 3,
-          "metin": "Tavaya sprey sık, soğanı kavur.",
+          "metin": "Tavaya biraz zeytinyağı koy, soğanı kavur.",
           "sure_dk": 4,
           "derece_c": null
         },
@@ -1282,10 +1282,10 @@
       "notlar": "Porsiyon başı (1/4): 308 kcal, 24 g protein, 16 g karbonhidrat, 14 g yağ. Ürün markaları belirtilmedi; değerler genel ürün değerleridir, kıyma %13 yağlı olarak hesaplandı.",
       "denemeler": [],
       "kontrol_toplam": {
-        "kcal": 1231,
-        "protein": 96,
-        "karb": 62,
-        "yag": 57
+        "kcal": 1232.0,
+        "protein": 95.8,
+        "karb": 62.0,
+        "yag": 57.4
       }
     }
   ]

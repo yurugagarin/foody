@@ -6,6 +6,7 @@ import '@fontsource-variable/inter';
 import './styles.css';
 import { App } from './App';
 import { syncSeed } from './lib/seed';
+import { runMigrations } from './lib/migrations';
 import { db } from './db';
 
 if (navigator.storage?.persist) void navigator.storage.persist();
@@ -25,7 +26,7 @@ async function moveSessionPlates(): Promise<void> {
   }
 }
 
-Promise.all([syncSeed(), moveSessionPlates()])
+Promise.all([syncSeed().then(() => runMigrations()), moveSessionPlates()])
   .catch((e) => console.error('Yeni tarifler yüklenemedi', e))
   .finally(() => {
     createRoot(document.getElementById('root')!).render(

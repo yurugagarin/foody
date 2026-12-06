@@ -18,6 +18,8 @@ Kullanıcı tarifi Claude sohbetinde `AI_PROMPT` formatında (bkz. `src/lib/impo
 
 Uygulama açılışta `syncSeed()` (`src/lib/seed.ts`) ile cihaza henüz gelmemiş tarifleri ekler; silinen tarif geri gelmez, kullanıcının düzenlemeleri ve malzeme değerleri ezilmez. Bu yüzden mevcut bir tarifi seed dosyasında değiştirmek cihazlardaki kopyayı **güncellemez**; kullanıcı onu uygulamadan düzenler.
 
+**Kullanıcı eski bir tarifin değişmesini açıkça isterse** (ör. "köftedeki kıymayı %13 yap"): (1) `seed-data.json`'da o tarifi düzelt (yeni cihazlar için; `kontrol_toplam`'ı yeniden hesapla), (2) `src/lib/migrations.ts`'e benzersiz `id`'li tek seferlik bir düzeltme ekle (zaten kurulu cihazlar için; tam adla bulur, kullanıcının gramlarını, puanlarını, notlarını korur), (3) `lib.test.ts`'e eski haliyle başlayıp düzeltmeyi deneyen test ekle. Kullanıcı istemedikçe eski tariflere dokunma.
+
 ## Diğer
 
 - Gezinme: geri/kapat/kaydet tuşları `useGoBack()` (`src/lib/hooks.ts`) kullanır; alt ekrandan (düzenle, puanla, pişirme) dönüşte yeni sayfa açma (`nav(-1)` ya da `replace`). Gezinmeye dokunduysan `npm run build`, `npx vite preview --port 4173` ve `node scripts/geri-testi.cjs` çalıştır; hepsi OK olmalı.
