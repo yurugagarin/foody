@@ -50,7 +50,7 @@ KURALLAR:
 - Malzeme adları: Markadan markaya pek değişmeyen temel malzemeleri (makarna, tavuk göğsü, kıyma, pirinç, bulgur, yumurta, sebze, meyve, zeytinyağı, baharat) genel adıyla yaz (ör. "Makarna", "Tavuk göğsü"); markayı istersen nota yaz.
 - Markaya ve yağ oranına göre değişen ürünleri (peynir, quark, yoğurt, süt, krema, protein tozu, kakao, hazır soslar) tam adıyla yaz: yağ oranı, marka ve market dahil (ör. "Speisequark %20 (Milbona, Lidl)", "Grana Padano (Milbona, Lidl)"). Farklı ürünleri (ör. Magerquark) ayrı adla yaz; 100 g değerleri o ürünün etiketinden olsun.
 - Aynı malzemeyi her tarifte birebir aynı adla yaz.
-- Tuz, karabiber gibi kalorisi önemsiz baharatlar için 100 g değerlerini 0 ver.
+- Tuz, karabiber, kekik, defne, kimyon, toz biber gibi baharatlar ve su için 100 g değerlerini 0 ver.
 - Yağ spreyi gibi sprey ürünlerin adında "sprey" geçsin; gramını sıkış sayısından hesapla (5 sıkış = 1 g) ve nota kaç sıkış olduğunu yaz.
 - Adımlarda süre (dakika) ve derece (°C) varsa ayrı alanlara koy.
 - Adımlarda malzemeyi adıyla an ve miktarını da yaz (ör. "Makarnayı (100 g) haşla", "Tavaya yağ spreyi sık (10 sprey)"); "yağ sık", "makarnayı koy" gibi miktarsız bırakma.

@@ -812,10 +812,10 @@
           "ad": "Kekik",
           "gram": 1,
           "her_100g": {
-            "kcal": 276,
-            "protein": 9,
-            "karb": 27,
-            "yag": 7
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
           },
           "not": "1 tutam"
         },
@@ -901,10 +901,10 @@
       "notlar": "Tavuk somondan kuru olur, makarna suyunu biraz bol kullan. Maydanozu en sonda, ocak kapalıyken ekle; ateşte kararır. Zeytinyağını koymazsan 44 kcal düşer. Makarnayı 80 g yaparsan 72 kcal azalır.",
       "denemeler": [],
       "kontrol_toplam": {
-        "kcal": 746.8,
-        "protein": 73.9,
-        "karb": 81.9,
-        "yag": 11.6
+        "kcal": 744.1,
+        "protein": 73.8,
+        "karb": 81.6,
+        "yag": 11.5
       }
     },
     {
@@ -1378,15 +1378,15 @@
           "not": ""
         },
         {
-          "ad": "Zeytinyağı",
-          "gram": 10,
+          "ad": "Yağ spreyi (zeytinyağı)",
+          "gram": 2,
           "her_100g": {
-            "kcal": 884,
+            "kcal": 820,
             "protein": 0,
             "karb": 0,
-            "yag": 100
+            "yag": 91
           },
-          "not": ""
+          "not": "10 sprey"
         },
         {
           "ad": "Tereyağı",
@@ -1447,10 +1447,10 @@
           "ad": "Kekik",
           "gram": 1,
           "her_100g": {
-            "kcal": 276,
-            "protein": 9,
-            "karb": 27,
-            "yag": 7
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
           },
           "not": ""
         },
@@ -1497,7 +1497,7 @@
         },
         {
           "sira": 2,
-          "metin": "Tencerede zeytinyağını (10 g) ısıt; soğan, havuç ve biberi sotele.",
+          "metin": "Tencereye yağ spreyi sık (10 sprey); soğan, havuç ve biberi sotele.",
           "sure_dk": 4,
           "derece_c": null
         },
@@ -1532,13 +1532,13 @@
           "derece_c": null
         }
       ],
-      "notlar": "Paylaşımda 1 porsiyon 290 kcal · 26 g protein · 24 g karbonhidrat · 9 g yağ yazıyor; buradaki gramlarla 263 kcal çıkıyor (fark yağda). Koyu gelirse sıcak suyla açabilirsin.",
+      "notlar": "Paylaşımda 1 porsiyon 290 kcal · 26 g protein · 24 g karbonhidrat · 9 g yağ yazıyor; buradaki gramlarla yaklaşık 244 kcal çıkıyor (fark yağda; burada yağ spreyi kullanılıyor). Koyu gelirse sıcak suyla açabilirsin.",
       "denemeler": [],
       "kontrol_toplam": {
-        "kcal": 1052.0,
-        "protein": 105.2,
-        "karb": 98.1,
-        "yag": 25.7
+        "kcal": 977.2,
+        "protein": 105.1,
+        "karb": 97.9,
+        "yag": 17.5
       }
     }
   ]

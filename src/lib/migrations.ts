@@ -30,7 +30,7 @@ async function ensureIngredient(ad: string, v: Per100, temel = false): Promise<I
 }
 
 /** In one recipe, use `to` instead of `fromName` (recipe, today's grams and past attempts). */
-export async function swapIngredient(recipeName: string, fromName: string, to: Ingredient, opts: { not?: string; steps?: [string, string][] } = {}): Promise<void> {
+export async function swapIngredient(recipeName: string, fromName: string, to: Ingredient, opts: { not?: string; steps?: [string, string][]; gram?: number } = {}): Promise<void> {
   const recipe = (await db.recipes.toArray()).find((r) => normName(r.ad) === normName(recipeName));
   const from = await ingredientByName(fromName);
   if (!recipe || !from || from.id === to.id) return;
@@ -42,7 +42,7 @@ export async function swapIngredient(recipeName: string, fromName: string, to: I
   };
   await db.recipes.put({
     ...recipe,
-    malzemeler: recipe.malzemeler.map((m) => (m.ingId === from.id ? { ...m, ingId: to.id, not: opts.not ?? m.not } : m)),
+    malzemeler: recipe.malzemeler.map((m) => (m.ingId === from.id ? { ...m, ingId: to.id, not: opts.not ?? m.not, gram: opts.gram ?? m.gram } : m)),
     adimlar: recipe.adimlar.map((s) => {
       const fix = opts.steps?.find(([before]) => before === s.metin);
       return fix ? { ...s, metin: fix[1] } : s;
@@ -50,7 +50,11 @@ export async function swapIngredient(recipeName: string, fromName: string, to: I
     updatedAt: Date.now()
   });
   const plate = await db.plates.get(recipe.id);
-  if (plate) await db.plates.put({ ...plate, grams: rekey(plate.grams) ?? {} });
+  if (plate) {
+    // A different amount (e.g. 10 g oil → 2 g spray) makes the old grams meaningless: back to usual.
+    const grams = opts.gram != null ? Object.fromEntries(Object.entries(plate.grams).filter(([k]) => k !== from.id)) : rekey(plate.grams) ?? {};
+    await db.plates.put({ ...plate, grams });
+  }
   const attempts = await db.attempts.where('recipeId').equals(recipe.id).toArray();
   await db.attempts.bulkPut(attempts.map((a) => ({ ...a, gramlar: rekey(a.gramlar) })));
   // The replaced product goes away if no recipe uses it any more.
@@ -68,6 +72,12 @@ export const MUSAKKA_STEPS: [string, string][] = [
     'Tepsiye yağlı kâğıt ser ve biraz zeytinyağı sür. Patlıcanları tek kat yay, üzerlerine de az zeytinyağı gezdir. Fırında pişir, yarısında bir kez karıştır.'
   ],
   ['Tavaya sprey sık, soğanı kavur.', 'Tavaya biraz zeytinyağı koy, soğanı kavur.']
+];
+
+export const CORBA = 'Tavuklu Sebze Çorbası';
+export const CORBA_STEP: [string, string] = [
+  'Tencerede zeytinyağını (10 g) ısıt; soğan, havuç ve biberi sotele.',
+  'Tencereye yağ spreyi sık (10 sprey); soğan, havuç ve biberi sotele.'
 ];
 
 export const MIGRATIONS: Migration[] = [
@@ -93,6 +103,22 @@ export const MIGRATIONS: Migration[] = [
         not: 'yaklaşık 8 sıkış, tepsi + patlıcan + tava',
         steps: MUSAKKA_STEPS.map(([before, after]) => [after, before] as [string, string])
       });
+    }
+  },
+  {
+    // 2026-12-06: the soup uses oil spray (10 sprays = 2 g), not 10 g olive oil.
+    id: 'corba-yag-spreyi',
+    run: async () => {
+      const spray = await ensureIngredient('Yağ spreyi (zeytinyağı)', SPREY, true);
+      await swapIngredient(CORBA, 'Zeytinyağı', spray, { gram: 2, not: '10 sprey', steps: [CORBA_STEP] });
+    }
+  },
+  {
+    // 2026-12-06: the user counts thyme as 0 kcal, like the other spices.
+    id: 'kekik-0-kcal',
+    run: async () => {
+      const kekik = await ingredientByName('Kekik');
+      if (kekik) await db.ingredients.put({ ...kekik, kcal: 0, protein: 0, karb: 0, yag: 0 });
     }
   }
 ];
