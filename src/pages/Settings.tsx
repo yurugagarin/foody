@@ -4,6 +4,38 @@ import { AI_PROMPT } from '../lib/importer';
 import { copyText, useToast } from '../lib/hooks';
 import { LogoMark } from '../components/Logo';
 import { Icon } from '../components/Icon';
+import { db } from '../db';
+import { SPRAY_KEY, useSpraysPerGram } from '../lib/spray';
+import { parseNum } from '../lib/nutrition';
+
+/** How many sprays make one gram, for spray products (saved on the device as it is typed). */
+function SpraySetting() {
+  const perGram = useSpraysPerGram();
+  const [text, setText] = useState<string | null>(null);
+  const value = text ?? String(perGram).replace('.', ',');
+  return (
+    <section className="card stack">
+      <h2 className="h2">Sprey</h2>
+      <p className="small muted" style={{ margin: 0, lineHeight: 1.5 }}>Yağ spreyi gibi sprey ürünlerde gram yerine kaç sıkış yaptığını girersin; uygulama bunu grama çevirip hesaplar.</p>
+      <label className="row" style={{ gap: 10 }}>
+        <span>1 g =</span>
+        <input
+          className="input hl"
+          style={{ width: 90, fontSize: 20 }}
+          inputMode="decimal"
+          aria-label="1 gram kaç sprey"
+          value={value}
+          onChange={(e) => {
+            setText(e.target.value);
+            const n = parseNum(e.target.value);
+            if (Number.isFinite(n) && n > 0) void db.meta.put({ key: SPRAY_KEY, value: n });
+          }}
+        />
+        <span>sprey</span>
+      </label>
+    </section>
+  );
+}
 
 export function Settings() {
   const file = useRef<HTMLInputElement>(null);
@@ -56,6 +88,8 @@ export function Settings() {
           }} />
         </div>
       </section>
+
+      <SpraySetting />
 
       <section className="card stack">
         <h2 className="h2">Yapay zekâ kalıbı</h2>

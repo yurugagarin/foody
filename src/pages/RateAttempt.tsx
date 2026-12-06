@@ -10,6 +10,7 @@ import { Badges } from '../components/Badges';
 import { PhotoPicker, PhotoView } from '../components/Photo';
 import { Icon } from '../components/Icon';
 import { dateText } from './RecipeDetail';
+import { gramsToSprays, isSpray, useSpraysPerGram } from '../lib/spray';
 
 const WORDS = ['', 'olmadı', 'olmadı', 'olmadı', 'idare eder', 'idare eder', 'güzel', 'güzel', 'çok iyi', 'çok iyi', 'efsane'];
 
@@ -128,6 +129,7 @@ export function RateAttempt() {
   const [plate, setPlate] = usePlate(id);
   const [saving, setSaving] = useState(false);
   const goBack = useGoBack();
+  const perGram = useSpraysPerGram();
 
   if (!recipe || !attempts || !lib || !plate) return null;
   // Everything in this form is saved on the device as it is typed.
@@ -138,9 +140,11 @@ export function RateAttempt() {
   const changes = recipe.malzemeler
     .filter((m) => m.ingId in plate.grams && plate.grams[m.ingId] !== m.gram)
     .map((m) => {
-      const d = plate.grams[m.ingId] - m.gram;
-      return `${lib.get(m.ingId)?.ad} ${d > 0 ? '+' : ''}${String(Math.round(d * 10) / 10).replace('.', ',')} g`;
-    });
+      const ing = lib.get(m.ingId);
+      const d = isSpray(ing) ? gramsToSprays(plate.grams[m.ingId], perGram) - gramsToSprays(m.gram, perGram) : Math.round((plate.grams[m.ingId] - m.gram) * 10) / 10;
+      return d === 0 ? '' : `${ing?.ad} ${d > 0 ? '+' : ''}${String(d).replace('.', ',')}${isSpray(ing) ? ' sprey' : ' g'}`;
+    })
+    .filter(Boolean);
   const note = plate.note ?? '';
 
   const save = async () => {

@@ -12,6 +12,8 @@ export interface Ingredient extends Per100 {
   ad: string;
   /** Always at home (oil, salt, water…): ignored by "Dolabımda ne var?". */
   temel?: boolean;
+  /** Entered as a number of sprays instead of grams (default: name contains "sprey"). */
+  sprey?: boolean;
   createdAt: number;
 }
 

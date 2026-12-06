@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { useGoBack, useLibrary, usePlate } from '../lib/hooks';
 import { Icon } from '../components/Icon';
+import { amountText, isSpray, useSpraysPerGram } from '../lib/spray';
 
 function mmss(s: number): string {
   const m = Math.floor(s / 60);
@@ -22,6 +23,7 @@ export function CookMode() {
   const [showIngs, setShowIngs] = useState(false);
   const nav = useNavigate();
   const goBack = useGoBack();
+  const perGram = useSpraysPerGram();
   const total = useRef(0);
 
   // Keep the screen on while cooking.
@@ -91,7 +93,7 @@ export function CookMode() {
           {recipe.malzemeler.map((m) => {
             const ing = lib.get(m.ingId);
             const g = m.ingId in plate.grams ? plate.grams[m.ingId] : m.gram;
-            return ing ? <span key={m.ingId} className="tag" style={{ fontSize: 13 }}>{ing.ad} <b className="gold">{String(g).replace('.', ',')} g</b></span> : null;
+            return ing ? <span key={m.ingId} className="tag" style={{ fontSize: 13 }}>{ing.ad} <b className="gold">{amountText(isSpray(ing), g, perGram)}</b></span> : null;
           })}
         </div>
       )}

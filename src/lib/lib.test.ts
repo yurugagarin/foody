@@ -8,6 +8,7 @@ import { matchPantry } from './pantry';
 import { applyImport, resolveIngredients, saveRecipe, addAttempt, updateAttempt } from './repo';
 import { db } from '../db';
 import { syncSeed } from './seed';
+import { isSpray, isSprayName, gramsToSprays, spraysToGrams, amountText } from './spray';
 import { runMigrations, swapIngredient, MUSAKKA, MUSAKKA_STEPS } from './migrations';
 import type { Ingredient } from '../types';
 
@@ -281,4 +282,19 @@ describe('one-time corrections on a device', () => {
   async function ensureOil() {
     return (await db.ingredients.toArray()).find((i) => i.ad === 'Zeytinyağı')!;
   }
+});
+
+describe('spray products', () => {
+  it('are recognised by name or by the flag, and converted with 5 sprays = 1 g', () => {
+    expect(isSprayName('Yağ spreyi (zeytinyağı)')).toBe(true);
+    expect(isSprayName('Zeytinyağı')).toBe(false);
+    expect(isSpray({ ad: 'Zeytinyağı', sprey: true })).toBe(true);
+    expect(isSpray({ ad: 'Yağ spreyi (zeytinyağı)', sprey: false })).toBe(false);
+    expect(gramsToSprays(2, 5)).toBe(10);
+    expect(spraysToGrams(8, 5)).toBe(1.6);
+    expect(spraysToGrams(7, 3)).toBe(2.333);
+    expect(gramsToSprays(spraysToGrams(7, 3), 3)).toBe(7);
+    expect(amountText(true, 1.6, 5)).toBe('8 sprey');
+    expect(amountText(false, 12.5, 5)).toBe('12,5 g');
+  });
 });

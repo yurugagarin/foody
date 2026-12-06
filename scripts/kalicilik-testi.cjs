@@ -96,6 +96,37 @@ function check(ok, label, got) {
   p = await open('#/yeni');
   check((await p.inputValue(V('textarea'))) === 'Kakaolu Yulaf\n- 60 g yulaf ezmesi', 'yapıştırılan metin duruyor');
 
+  // Spray products: counted in sprays (5 sprays = 1 g by default), kept when the app is closed.
+  await p.close();
+  p = await open('');
+  await p.click('a.tile >> text=Patlıcan Musakka');
+  await p.waitForTimeout(600);
+  const musakka = new URL(p.url()).hash;
+  const SPRAY = V('[aria-label="Yağ spreyi (zeytinyağı) sprey sayısı"]');
+  check((await p.inputValue(SPRAY)) === '10', 'musakkada yağ spreyi 10 sprey (2 g) görünüyor', await p.inputValue(SPRAY));
+  await p.click(V('[aria-label="Yağ spreyi (zeytinyağı) artır"]'));
+  await p.waitForTimeout(300);
+  check((await p.inputValue(SPRAY)) === '11', '+ bir sprey artırıyor', await p.inputValue(SPRAY));
+  check((await p.locator(V('.ing-row:has-text("Yağ spreyi") .pill')).textContent()).trim() === '18 kcal', '11 sprey = 2,2 g = 18 kcal');
+  await p.close();
+  p = await open(musakka);
+  check((await p.inputValue(SPRAY)) === '11', 'kapatıp açınca 11 sprey duruyor');
+  await p.close();
+  p = await open('#/ayarlar');
+  await p.fill(V('[aria-label="1 gram kaç sprey"]'), '4');
+  await p.waitForTimeout(300);
+  await p.close();
+  p = await open(musakka);
+  check((await p.inputValue(SPRAY)) === '9', 'ayarda 1 g = 4 sprey olunca 2,2 g ≈ 9 sprey', await p.inputValue(SPRAY));
+  await p.close();
+  p = await open('#/ayarlar');
+  check((await p.inputValue(V('[aria-label="1 gram kaç sprey"]'))) === '4', 'sprey ayarı kalıcı');
+  await p.fill(V('[aria-label="1 gram kaç sprey"]'), '5');
+  await p.waitForTimeout(300);
+  await p.close();
+  p = await open(musakka + '/duzenle');
+  check((await p.inputValue(V('[aria-label="Sprey sayısı"]'))) === '10', 'tarif düzenlemede sprey olarak (10) görünüyor');
+
   console.log(fails ? `\n${fails} HATA` : '\nHEPSİ TAMAM');
   process.exitCode = fails ? 1 : 0;
   await b.close();

@@ -51,6 +51,7 @@ KURALLAR:
 - Markaya ve yağ oranına göre değişen ürünleri (peynir, quark, yoğurt, süt, krema, protein tozu, kakao, hazır soslar) tam adıyla yaz: yağ oranı, marka ve market dahil (ör. "Speisequark %20 (Milbona, Lidl)", "Grana Padano (Milbona, Lidl)"). Farklı ürünleri (ör. Magerquark) ayrı adla yaz; 100 g değerleri o ürünün etiketinden olsun.
 - Aynı malzemeyi her tarifte birebir aynı adla yaz.
 - Tuz, karabiber gibi kalorisi önemsiz baharatlar için 100 g değerlerini 0 ver.
+- Yağ spreyi gibi sprey ürünlerin adında "sprey" geçsin; gramını sıkış sayısından hesapla (5 sıkış = 1 g) ve nota kaç sıkış olduğunu yaz.
 - Adımlarda süre (dakika) ve derece (°C) varsa ayrı alanlara koy.
 - Tarifi daha önce yaptıysam ve konuştuysak "denemeler" alanına yaz, bilmiyorsan boş bırak.
 - "kontrol_toplam" alanına tarifin toplam kcal, protein, karb ve yağını yaz.

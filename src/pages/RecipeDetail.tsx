@@ -4,6 +4,7 @@ import { db } from '../db';
 import { useGoBack, useLibrary, usePlate, type PlateState } from '../lib/hooks';
 import { f1, forGrams, kcal, parseNum, portionOf, recipeTotals, type Totals } from '../lib/nutrition';
 import { sortAttempts, stats } from '../lib/score';
+import { gramsToSprays, isSpray, spraysToGrams, useSpraysPerGram } from '../lib/spray';
 import { deleteRecipe, setBest } from '../lib/repo';
 import { deletePhoto } from '../lib/photos';
 import { Badges } from '../components/Badges';
@@ -39,7 +40,7 @@ export function RecipeDetail() {
   const whole = recipeTotals(recipe, lib, plate.grams);
   const usualWhole = recipeTotals(recipe, lib);
   const mine = portionOf(whole, parts);
-  const setGram = (ingId: string, g: number) => setPlate({ ...plate, grams: { ...plate.grams, [ingId]: Math.max(0, Math.round(g * 10) / 10) } });
+  const setGram = (ingId: string, g: number) => setPlate({ ...plate, grams: { ...plate.grams, [ingId]: Math.max(0, Math.round(g * 1000) / 1000) } });
   const changed = Object.entries(plate.grams).some(([k, g]) => recipe.malzemeler.find((m) => m.ingId === k)?.gram !== g);
   const diff = Math.round(whole.kcal - usualWhole.kcal);
   const cover = recipe.kapakFotoId ?? sorted.find((a) => a.fotoId)?.fotoId;
@@ -168,6 +169,7 @@ interface PortionProps {
 }
 
 function Portion({ recipe, lib, plate, parts, setPlate, setGram, changed, diff, whole, mine }: PortionProps) {
+  const perGram = useSpraysPerGram();
   const cooked = plate.cooked && plate.cooked > 0 ? plate.cooked : null;
   const portionGram = (cooked ?? whole.gram) / parts;
   return (
@@ -194,8 +196,13 @@ function Portion({ recipe, lib, plate, parts, setPlate, setGram, changed, diff, 
         const ing = lib.get(m.ingId);
         if (!ing) return null;
         const g = m.ingId in plate.grams ? plate.grams[m.ingId] : m.gram;
-        const d = Math.round((g - m.gram) * 10) / 10;
-        const step = stepFor(m.gram);
+        const spray = isSpray(ing);
+        // Spray products are counted in sprays: shown, typed and stepped one spray at a time.
+        const shown = spray ? gramsToSprays(g, perGram) : g;
+        const d = spray ? shown - gramsToSprays(m.gram, perGram) : Math.round((g - m.gram) * 10) / 10;
+        const unit = spray ? ' sprey' : ' g';
+        const step = spray ? 1 / perGram : stepFor(m.gram);
+        const toG = (v: number) => (spray ? spraysToGrams(v, perGram) : v);
         return (
           <div key={m.ingId} className="ing-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
             <div className="between" style={{ alignItems: 'baseline' }}>
@@ -204,7 +211,7 @@ function Portion({ recipe, lib, plate, parts, setPlate, setGram, changed, diff, 
             </div>
             <div className="between">
               <span className="small muted grow" style={{ lineHeight: 1.35 }}>
-                100 g = {kcal(ing.kcal)} kcal · <span style={{ color: d ? 'var(--gold)' : undefined }}>{d === 0 ? 'her zamanki' : `${d > 0 ? '+' : ''}${String(d).replace('.', ',')} g`}</span>
+                {spray ? `kaç sprey · ${perGram} sprey = 1 g` : `100 g = ${kcal(ing.kcal)} kcal`} · <span style={{ color: d ? 'var(--gold)' : undefined }}>{d === 0 ? 'her zamanki' : `${d > 0 ? '+' : ''}${String(d).replace('.', ',')}${unit}`}</span>
                 {m.not ? <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={m.not}>{m.not}</span> : null}
               </span>
               <div className="row" style={{ gap: 6, flexShrink: 0 }}>
@@ -212,11 +219,11 @@ function Portion({ recipe, lib, plate, parts, setPlate, setGram, changed, diff, 
                 <input
                   className={`gram-in${d ? ' changed' : ''}`}
                   inputMode="decimal"
-                  aria-label={`${ing.ad} gram`}
-                  value={String(g).replace('.', ',')}
+                  aria-label={spray ? `${ing.ad} sprey sayısı` : `${ing.ad} gram`}
+                  value={String(shown).replace('.', ',')}
                   onChange={(e) => {
                     const v = Number(e.target.value.replace(',', '.'));
-                    if (Number.isFinite(v)) setGram(m.ingId, v);
+                    if (Number.isFinite(v)) setGram(m.ingId, toG(v));
                   }}
                 />
                 <button className="stp" aria-label={`${ing.ad} artır`} onClick={() => setGram(m.ingId, g + step)}>+</button>

@@ -8,6 +8,7 @@ import { isStapleName } from '../lib/repo';
 import { Badges } from '../components/Badges';
 import { Icon } from '../components/Icon';
 import type { Ingredient } from '../types';
+import { isSpray, isSprayName, spraysToGrams, useSpraysPerGram } from '../lib/spray';
 
 function numStr(x: number): string {
   return String(x).replace('.', ',');
@@ -19,6 +20,7 @@ export function Library() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(null);
   const [grams, setGrams] = useState('5');
+  const perGram = useSpraysPerGram();
 
   const list = useMemo(() => {
     const nq = normName(q);
@@ -28,7 +30,8 @@ export function Library() {
   if (!lib || !recipes) return null;
   const cur = (sel && lib.get(sel)) || list[0];
   const usedIn = (id: string) => recipes.filter((r) => r.malzemeler.some((m) => m.ingId === id));
-  const g = parseNum(grams);
+  const spray = isSpray(cur);
+  const g = spray ? spraysToGrams(parseNum(grams), perGram) : parseNum(grams);
   const res = cur && Number.isFinite(g) ? forGrams(cur, g) : null;
 
   return (
@@ -45,16 +48,16 @@ export function Library() {
               <div className="between" style={{ alignItems: 'baseline' }}><h2 className="sf" style={{ fontSize: 30 }}>{cur.ad}</h2><span className="lab">100 g'da</span></div>
               <Badges t={cur} size="md" />
               <div className="stack" style={{ gap: 10, borderTop: '1px solid var(--line)', paddingTop: 14 }}>
-                <label className="lab" htmlFor="kg">Kaç gram koydun?</label>
+                <label className="lab" htmlFor="kg">{spray ? `Kaç sprey sıktın? · ${perGram} sprey = 1 g` : 'Kaç gram koydun?'}</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) repeat(3, 56px)', gap: 6 }}>
                   <input id="kg" className="input hl" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} style={{ fontSize: 20 }} />
-                  {[5, 50, 100].map((x) => <button key={x} className="btn sm" style={{ borderRadius: 14, height: 48, padding: 0 }} onClick={() => setGrams(String(x))}>{x} g</button>)}
+                  {(spray ? [5, 10, 20] : [5, 50, 100]).map((x) => <button key={x} className="btn sm" style={{ borderRadius: 14, height: 48, padding: 0 }} onClick={() => setGrams(String(x))}>{x}{spray ? '' : ' g'}</button>)}
                 </div>
                 {res && (
                   <div className="row">
                     <span className="rb kcal" style={{ width: 74, height: 74 }}><b style={{ fontSize: 22 }}>{kcal(res.kcal)}</b><small>KCAL</small></span>
                     <div className="stack small" style={{ gap: 4 }}>
-                      <span><b>{grams} g</b> {cur.ad.toLocaleLowerCase('tr')}</span>
+                      <span><b>{grams}{spray ? ' sprey' : ' g'}</b> {cur.ad.toLocaleLowerCase('tr')}{spray && res ? ` (${String(Math.round(g * 100) / 100).replace('.', ',')} g)` : ''}</span>
                       <span style={{ color: 'var(--soft)' }}>P {f1(res.protein)} · K {f1(res.karb)} · Y {f1(res.yag)}</span>
                     </div>
                   </div>
@@ -112,6 +115,10 @@ function EditIngredient({ ing, usedIn, onDeleted }: { ing: Ingredient; usedIn: n
         <input type="checkbox" checked={!!ing.temel} onChange={(e) => db.ingredients.update(ing.id, { temel: e.target.checked })} style={{ width: 20, height: 20, accentColor: 'var(--gold)' }} />
         Evde hep var (Dolabım'da sorma)
       </label>
+      <label className="row small" style={{ minHeight: 40 }}>
+        <input type="checkbox" checked={isSpray(ing)} onChange={(e) => db.ingredients.update(ing.id, { sprey: e.target.checked })} style={{ width: 20, height: 20, accentColor: 'var(--gold)' }} />
+        Sprey: gram yerine kaç sıkış olduğunu gir
+      </label>
       <div className="row wrap">
         <button className="btn sm gold" onClick={async () => {
           const upd: Partial<Ingredient> = { ad: (v.ad ?? ing.ad).trim() || ing.ad };
@@ -148,7 +155,7 @@ function NewIngredient({ lib, onAdded }: { lib: Map<string, Ingredient>; onAdded
         if ([...lib.values()].some((i) => normName(i.ad) === normName(ad))) return setErr('Bu malzeme zaten var.');
         const n = Object.fromEntries(FIELDS.map(([k]) => [k, parseNum(v[k])]));
         if (!Number.isFinite(n.kcal)) return setErr('En azından kalorisini gir.');
-        const ing: Ingredient = { id: newId(), ad, kcal: n.kcal, protein: Number.isFinite(n.protein) ? n.protein : 0, karb: Number.isFinite(n.karb) ? n.karb : 0, yag: Number.isFinite(n.yag) ? n.yag : 0, temel: isStapleName(ad), createdAt: Date.now() };
+        const ing: Ingredient = { id: newId(), ad, kcal: n.kcal, protein: Number.isFinite(n.protein) ? n.protein : 0, karb: Number.isFinite(n.karb) ? n.karb : 0, yag: Number.isFinite(n.yag) ? n.yag : 0, temel: isStapleName(ad), sprey: isSprayName(ad) || undefined, createdAt: Date.now() };
         await db.ingredients.add(ing);
         setV({});
         setErr('');

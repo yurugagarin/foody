@@ -9,6 +9,7 @@ import { KATEGORILER, type Ingredient, type Per100, type Recipe } from '../types
 import { Badges } from '../components/Badges';
 import { PhotoPicker, PhotoView } from '../components/Photo';
 import { Icon } from '../components/Icon';
+import { gramsToSprays, isSpray, isSprayName, spraysToGrams, useSpraysPerGram } from '../lib/spray';
 
 type P100Str = Record<keyof Per100, string>;
 const EMPTY_P: P100Str = { kcal: '', protein: '', karb: '', yag: '' };
@@ -40,20 +41,20 @@ function emptyForm(): Form {
   return { ad: '', kategori: 'Ana yemek', porsiyon: '1', birim: '', birimAdet: '', sureDk: '', kaynak: '', etiketler: '', notlar: '', malzemeler: [{ key: k(), ad: '', gram: '', not: '', p: { ...EMPTY_P } }], adimlar: [{ key: k(), metin: '', sureDk: '', derece: '' }] };
 }
 
-function formFromRecipe(r: Recipe, lib: Map<string, Ingredient>): Form {
+function formFromRecipe(r: Recipe, lib: Map<string, Ingredient>, perGram: number): Form {
   return {
     ad: r.ad, kategori: r.kategori, porsiyon: s(r.porsiyon), birim: r.birim ?? '', birimAdet: s(r.birimAdet), sureDk: s(r.sureDk),
     kaynak: r.kaynak ?? '', etiketler: r.etiketler.join(', '), notlar: r.notlar ?? '', kapakFotoId: r.kapakFotoId,
-    malzemeler: r.malzemeler.map((m) => ({ key: k(), ad: lib.get(m.ingId)?.ad ?? '', gram: s(m.gram), not: m.not ?? '', p: { ...EMPTY_P } })),
+    malzemeler: r.malzemeler.map((m) => ({ key: k(), ad: lib.get(m.ingId)?.ad ?? '', gram: s(isSpray(lib.get(m.ingId)) ? gramsToSprays(m.gram, perGram) : m.gram), not: m.not ?? '', p: { ...EMPTY_P } })),
     adimlar: r.adimlar.map((x) => ({ key: k(), metin: x.metin, sureDk: s(x.sureDk), derece: s(x.derece) }))
   };
 }
 
-function formFromDraft(d: DraftRecipe, choices: Record<string, P100Str>): Form {
+function formFromDraft(d: DraftRecipe, choices: Record<string, P100Str>, perGram: number): Form {
   return {
     ad: d.ad, kategori: d.kategori, porsiyon: s(d.porsiyon), birim: d.birim ?? '', birimAdet: s(d.birimAdet), sureDk: s(d.sureDk),
     kaynak: d.kaynak ?? '', etiketler: d.etiketler.join(', '), notlar: d.notlar ?? '',
-    malzemeler: d.malzemeler.map((m) => ({ key: k(), ad: m.ad, gram: s(m.gram), not: m.not ?? '', p: choices[normName(m.ad)] ?? pStr(m.per100) })),
+    malzemeler: d.malzemeler.map((m) => ({ key: k(), ad: m.ad, gram: s(isSprayName(m.ad) ? gramsToSprays(m.gram, perGram) : m.gram), not: m.not ?? '', p: choices[normName(m.ad)] ?? pStr(m.per100) })),
     adimlar: d.adimlar.map((x) => ({ key: k(), metin: x.metin, sureDk: s(x.sureDk), derece: s(x.derece) }))
   };
 }
@@ -65,11 +66,12 @@ export function Editor() {
   const [form, setFormState] = useState<Form | null>(null);
   const [restored, setRestored] = useState(false);
   const goBack = useGoBack();
+  const perGram = useSpraysPerGram();
 
   const fresh = async (): Promise<Form | null> => {
     if (!id) return emptyForm();
     const r = await db.recipes.get(id);
-    return r && lib ? formFromRecipe(r, lib) : null;
+    return r && lib ? formFromRecipe(r, lib, perGram) : null;
   };
 
   useEffect(() => {
@@ -126,6 +128,7 @@ export function Editor() {
 }
 
 function ImportPanel({ lib, toForm }: { lib: Map<string, Ingredient>; toForm: (f: Form) => void }) {
+  const perGram = useSpraysPerGram();
   const [text, setTextState] = useState('');
   useEffect(() => {
     void db.meta.get(IMPORT_KEY).then((d) => d && setTextState(String(d.value)));
@@ -199,7 +202,7 @@ function ImportPanel({ lib, toForm }: { lib: Map<string, Ingredient>; toForm: (f
               <span className="small muted">{d.malzemeler.length} malzeme · {d.adimlar.length} adım</span>
             </div>
             <Badges t={scale(total(d), 1 / d.porsiyon)} size="md" label={d.porsiyon > 1 ? 'porsiyon' : undefined} />
-            {parsed.recipes.length === 1 && <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => toForm(formFromDraft(d, vals))}><Icon name="edit" size={14} />Kaydetmeden önce düzenle</button>}
+            {parsed.recipes.length === 1 && <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => toForm(formFromDraft(d, vals, perGram))}><Icon name="edit" size={14} />Kaydetmeden önce düzenle</button>}
           </section>
         ))}
         {res.length > 0 && (
@@ -258,6 +261,13 @@ function FormPanel({ id, lib, form, setForm }: { id: string | null; lib: Map<str
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const byName = useMemo(() => new Map([...lib.values()].map((i) => [normName(i.ad), i])), [lib]);
+  const perGram = useSpraysPerGram();
+  /** Spray products are typed as a number of sprays; everything else in grams. */
+  const sprayRow = (m: IngRow) => isSpray(byName.get(normName(m.ad)) ?? { ad: m.ad });
+  const rowGrams = (m: IngRow) => {
+    const v = parseNum(m.gram);
+    return Number.isFinite(v) ? (sprayRow(m) ? spraysToGrams(v, perGram) : v) : NaN;
+  };
   const set = (p: Partial<Form>) => setForm({ ...form, ...p });
   const setIng = (key: string, p: Partial<IngRow>) => set({ malzemeler: form.malzemeler.map((m) => (m.key === key ? { ...m, ...p } : m)) });
   const setStep = (key: string, p: Partial<StepRow>) => set({ adimlar: form.adimlar.map((x) => (x.key === key ? { ...x, ...p } : x)) });
@@ -270,7 +280,7 @@ function FormPanel({ id, lib, form, setForm }: { id: string | null; lib: Map<str
 
   const total = form.malzemeler.reduce((t, m) => {
     const v = byName.get(normName(m.ad)) ?? pNum(m.p);
-    const g = parseNum(m.gram);
+    const g = rowGrams(m);
     return v && Number.isFinite(g) ? add(t, forGrams(v, g)) : t;
   }, ZERO);
   const por = Math.max(1, parseNum(form.porsiyon) || 1);
@@ -293,7 +303,7 @@ function FormPanel({ id, lib, form, setForm }: { id: string | null; lib: Map<str
       etiketler: form.etiketler.split(',').map((t) => t.trim()).filter(Boolean),
       notlar: form.notlar.trim() || undefined,
       kapakFotoId: form.kapakFotoId,
-      malzemeler: rows.map((m) => ({ ad: m.ad.trim(), gram: n(m.gram) ?? 0, not: m.not.trim() || undefined, per100: pNum(m.p) })),
+      malzemeler: rows.map((m) => ({ ad: m.ad.trim(), gram: Number.isFinite(rowGrams(m)) ? rowGrams(m) : 0, not: m.not.trim() || undefined, per100: pNum(m.p) })),
       adimlar: form.adimlar.map((x) => ({ metin: x.metin.trim(), sureDk: n(x.sureDk), derece: n(x.derece) }))
     });
     await db.meta.delete(draftKey(id ?? undefined));
@@ -318,22 +328,24 @@ function FormPanel({ id, lib, form, setForm }: { id: string | null; lib: Map<str
         <label className="field"><span className="lab">Etiketler (virgülle)</span><input className="input" value={form.etiketler} onChange={(e) => set({ etiketler: e.target.value })} placeholder="yüksek protein, hızlı" /></label>
 
         <section className="stack" style={{ gap: 0 }}>
-          <div className="between"><h2 className="h2">Malzemeler</h2><span className="small muted">çiğ / kuru gram</span></div>
+          <div className="between"><h2 className="h2">Malzemeler</h2><span className="small muted">gram · sprey ürünlerde sıkış sayısı</span></div>
           <datalist id="lib-names">{[...lib.values()].map((i) => <option key={i.id} value={i.ad} />)}</datalist>
           {form.malzemeler.map((m) => {
             const known = byName.get(normName(m.ad));
             const v = known ?? pNum(m.p);
-            const g = parseNum(m.gram);
+            const g = rowGrams(m);
+            const spray = sprayRow(m);
             return (
               <div key={m.key} className="ing-edit p100">
                 <div className="stack" style={{ gap: 4 }}>
                   <input className="input" list="lib-names" aria-label="Malzeme" value={m.ad} onChange={(e) => setIng(m.key, { ad: e.target.value })} placeholder="Malzeme" />
                   <span className="small muted">
                     {!m.ad.trim() ? ' ' : known ? `kütüphaneden · 100 g = ${kcal(known.kcal)} kcal` : <span className="gold">yeni malzeme · 100 g değerlerini gir</span>}
+                    {spray ? ` · sprey sayısı (${perGram} sprey = 1 g)` : ''}
                     {v && Number.isFinite(g) ? <> · <span className="pill">{kcal(forGrams(v, g).kcal)} kcal</span></> : null}
                   </span>
                 </div>
-                <input className="input" inputMode="decimal" aria-label="Gram" value={m.gram} onChange={(e) => setIng(m.key, { gram: e.target.value })} placeholder="g" />
+                <input className="input" inputMode="decimal" aria-label={spray ? 'Sprey sayısı' : 'Gram'} value={m.gram} onChange={(e) => setIng(m.key, { gram: e.target.value })} placeholder={spray ? 'sprey' : 'g'} />
                 <button className="stp" aria-label="Malzemeyi sil" onClick={() => set({ malzemeler: form.malzemeler.filter((x) => x.key !== m.key) })}><Icon name="close" size={16} /></button>
                 {m.ad.trim() && !known && (
                   <div className="extra">
