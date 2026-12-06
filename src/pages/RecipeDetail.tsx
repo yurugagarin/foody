@@ -4,17 +4,15 @@ import { db } from '../db';
 import { useGoBack, useLibrary, usePlate, type PlateState } from '../lib/hooks';
 import { f1, forGrams, kcal, parseNum, portionOf, recipeTotals, type Totals } from '../lib/nutrition';
 import { sortAttempts, stats } from '../lib/score';
-import { gramsToSprays, isSpray, spraysToGrams, useSpraysPerGram } from '../lib/spray';
+import { amountText, isSpray, useSpraysPerGram } from '../lib/spray';
+import { ingredientsInStep } from '../lib/steps';
+import { AmountRow } from '../components/AmountRow';
 import { deleteRecipe, setBest } from '../lib/repo';
 import { deletePhoto } from '../lib/photos';
 import { Badges } from '../components/Badges';
 import { PhotoPicker, PhotoView } from '../components/Photo';
 import { Icon } from '../components/Icon';
 import type { Attempt, Ingredient, Recipe } from '../types';
-
-export function stepFor(usual: number): number {
-  return usual >= 100 ? 10 : usual >= 20 ? 5 : 1;
-}
 
 export function dateText(a: Attempt): string {
   if (!a.tarih) return 'Tarih yok';
@@ -27,6 +25,7 @@ export function RecipeDetail() {
   const attempts = useLiveQuery(() => db.attempts.where('recipeId').equals(id).toArray(), [id]);
   const lib = useLibrary();
   const [plate, setPlate] = usePlate(id);
+  const perGram = useSpraysPerGram();
   const goBack = useGoBack();
 
   if (recipe === null) {
@@ -44,6 +43,15 @@ export function RecipeDetail() {
   const changed = Object.entries(plate.grams).some(([k, g]) => recipe.malzemeler.find((m) => m.ingId === k)?.gram !== g);
   const diff = Math.round(whole.kcal - usualWhole.kcal);
   const cover = recipe.kapakFotoId ?? sorted.find((a) => a.fotoId)?.fotoId;
+  // The amounts each step uses, as entered this time ("Makarna · 100 g", "Yağ spreyi · 10 sprey").
+  const stepItems = recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '' }));
+  const stepAmounts = (text: string) =>
+    ingredientsInStep(text, stepItems).map((ingId) => {
+      const ing = lib.get(ingId)!;
+      const m = recipe.malzemeler.find((x) => x.ingId === ingId)!;
+      const g = ingId in plate.grams ? plate.grams[ingId] : m.gram;
+      return { ad: ing.ad, text: amountText(isSpray(ing), g, perGram) };
+    });
 
   return (
     <div className="page wide" style={{ paddingTop: 0 }}>
@@ -66,7 +74,7 @@ export function RecipeDetail() {
               </div>
             </div>
             <div className="over scrim" style={{ paddingTop: 80 }}>
-              <span className="lab gold">{[recipe.kategori, recipe.sureDk ? `${recipe.sureDk} dk` : null, `${recipe.porsiyon} porsiyon`, recipe.kaynak].filter(Boolean).join(' · ')}</span>
+              <span className="lab gold">{[recipe.kategori, recipe.sureDk ? `${recipe.sureDk} dk` : null, `${parts} porsiyon`, recipe.kaynak].filter(Boolean).join(' · ')}</span>
               <h1 className="sf" style={{ fontSize: 50, lineHeight: 0.95 }}>{recipe.ad}</h1>
               <div className="row">
                 <span className="sf gold" style={{ fontSize: 34, lineHeight: 1 }}>{st.avg == null ? '–' : st.avg.toFixed(1).replace('.', ',')}</span>
@@ -92,7 +100,7 @@ export function RecipeDetail() {
             <h2 className="h2">Yapılış</h2>
             <div className="steps">
               {recipe.adimlar.map((s, i) => (
-                <FragmentStep key={i} n={i + 1} metin={s.metin} sure={s.sureDk} derece={s.derece} />
+                <FragmentStep key={i} n={i + 1} metin={s.metin} sure={s.sureDk} derece={s.derece} amounts={stepAmounts(s.metin)} />
               ))}
             </div>
             {recipe.notlar && <p className="notice" style={{ margin: 0 }}>{recipe.notlar}</p>}
@@ -132,12 +140,17 @@ export function RecipeDetail() {
   );
 }
 
-function FragmentStep({ n, metin, sure, derece }: { n: number; metin: string; sure?: number | null; derece?: number | null }) {
+function FragmentStep({ n, metin, sure, derece, amounts }: { n: number; metin: string; sure?: number | null; derece?: number | null; amounts: { ad: string; text: string }[] }) {
   return (
     <>
       <span className="n">{String(n).padStart(2, '0')}</span>
       <span>
         {metin}
+        {amounts.length > 0 && (
+          <span className="row wrap" style={{ gap: 6, marginTop: 6 }}>
+            {amounts.map((x) => <span key={x.ad} className="tag" style={{ color: 'var(--text)' }}>{x.ad} · <b className="gold">{x.text}</b></span>)}
+          </span>
+        )}
         {(sure || derece) && (
           <span className="row" style={{ gap: 6, marginTop: 6 }}>
             {sure ? <span className="tag"><Icon name="clock" size={12} /> {sure} dk</span> : null}
@@ -196,41 +209,7 @@ function Portion({ recipe, lib, plate, parts, setPlate, setGram, changed, diff, 
         const ing = lib.get(m.ingId);
         if (!ing) return null;
         const g = m.ingId in plate.grams ? plate.grams[m.ingId] : m.gram;
-        const spray = isSpray(ing);
-        // Spray products are counted in sprays: shown, typed and stepped one spray at a time.
-        const shown = spray ? gramsToSprays(g, perGram) : g;
-        const d = spray ? shown - gramsToSprays(m.gram, perGram) : Math.round((g - m.gram) * 10) / 10;
-        const unit = spray ? ' sprey' : ' g';
-        const step = spray ? 1 / perGram : stepFor(m.gram);
-        const toG = (v: number) => (spray ? spraysToGrams(v, perGram) : v);
-        return (
-          <div key={m.ingId} className="ing-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
-            <div className="between" style={{ alignItems: 'baseline' }}>
-              <span style={{ fontSize: 15 }}>{ing.ad}</span>
-              <span className="pill" style={{ minWidth: 58, textAlign: 'center' }}>{kcal(forGrams(ing, g).kcal)} kcal</span>
-            </div>
-            <div className="between">
-              <span className="small muted grow" style={{ lineHeight: 1.35 }}>
-                {spray ? `kaç sprey · ${perGram} sprey = 1 g` : `100 g = ${kcal(ing.kcal)} kcal`} · <span style={{ color: d ? 'var(--gold)' : undefined }}>{d === 0 ? 'her zamanki' : `${d > 0 ? '+' : ''}${String(d).replace('.', ',')}${unit}`}</span>
-                {m.not ? <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={m.not}>{m.not}</span> : null}
-              </span>
-              <div className="row" style={{ gap: 6, flexShrink: 0 }}>
-                <button className="stp" aria-label={`${ing.ad} azalt`} onClick={() => setGram(m.ingId, g - step)}>−</button>
-                <input
-                  className={`gram-in${d ? ' changed' : ''}`}
-                  inputMode="decimal"
-                  aria-label={spray ? `${ing.ad} sprey sayısı` : `${ing.ad} gram`}
-                  value={String(shown).replace('.', ',')}
-                  onChange={(e) => {
-                    const v = Number(e.target.value.replace(',', '.'));
-                    if (Number.isFinite(v)) setGram(m.ingId, toG(v));
-                  }}
-                />
-                <button className="stp" aria-label={`${ing.ad} artır`} onClick={() => setGram(m.ingId, g + step)}>+</button>
-              </div>
-            </div>
-          </div>
-        );
+        return <AmountRow key={m.ingId} ing={ing} usual={m.gram} g={g} perGram={perGram} note={m.not} onChange={(v) => setGram(m.ingId, v)} />;
       })}
       <div className="between small" style={{ paddingTop: 10, color: 'var(--soft)' }}>
         <span>Bütün tarif {Math.round(whole.gram)} g{diff ? ` · her zamankinden ${diff > 0 ? '+' : ''}${diff} kcal` : ''}</span>

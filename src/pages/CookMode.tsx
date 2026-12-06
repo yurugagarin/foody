@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
-import { useGoBack, useLibrary, usePlate } from '../lib/hooks';
+import { currentParts, currentPortion, useGoBack, useLibrary, usePlate } from '../lib/hooks';
+import { ingredientsInStep } from '../lib/steps';
+import { AmountRow } from '../components/AmountRow';
+import { kcal, recipeTotals } from '../lib/nutrition';
 import { Icon } from '../components/Icon';
-import { amountText, isSpray, useSpraysPerGram } from '../lib/spray';
+import { useSpraysPerGram } from '../lib/spray';
 
 function mmss(s: number): string {
   const m = Math.floor(s / 60);
@@ -76,6 +79,19 @@ export function CookMode() {
   const r = 70;
   const c = 2 * Math.PI * r;
   const frac = left != null && total.current ? 1 - left / total.current : 0;
+  const setGram = (ingId: string, g: number) => setPlate({ ...plate, grams: { ...plate.grams, [ingId]: g } });
+  const row = (ingId: string) => {
+    const m = recipe.malzemeler.find((x) => x.ingId === ingId);
+    const ing = lib.get(ingId);
+    if (!m || !ing) return null;
+    const g = ingId in plate.grams ? plate.grams[ingId] : m.gram;
+    return <AmountRow key={ingId} ing={ing} usual={m.gram} g={g} perGram={perGram} note={m.not} onChange={(v) => setGram(ingId, v)} />;
+  };
+  // Ingredients this step mentions, with their amounts this time (editable).
+  const inStep = step ? ingredientsInStep(step.metin, recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '' }))) : [];
+  const parts = currentParts(recipe, plate);
+  const portion = currentPortion(recipe, lib, plate);
+  const whole = recipeTotals(recipe, lib, plate.grams);
 
   return (
     <div className="cook">
@@ -89,16 +105,24 @@ export function CookMode() {
       </div>
 
       {showIngs && (
-        <div className="card row wrap" style={{ gap: 6 }}>
-          {recipe.malzemeler.map((m) => {
-            const ing = lib.get(m.ingId);
-            const g = m.ingId in plate.grams ? plate.grams[m.ingId] : m.gram;
-            return ing ? <span key={m.ingId} className="tag" style={{ fontSize: 13 }}>{ing.ad} <b className="gold">{amountText(isSpray(ing), g, perGram)}</b></span> : null;
-          })}
+        <div className="card stack" style={{ gap: 0 }}>
+          <span className="lab">Bütün malzemeler · bu seferki miktarlar</span>
+          {recipe.malzemeler.map((m) => row(m.ingId))}
         </div>
       )}
 
       <p className="text">{step?.metin}</p>
+
+      {inStep.length > 0 && (
+        <section className="card stack" style={{ gap: 0, padding: '10px 14px' }} aria-label="Bu adımdaki malzemeler">
+          <span className="lab">Bu adımda · koyduğun kadarını yaz</span>
+          {inStep.map(row)}
+        </section>
+      )}
+      <div className="between" style={{ gap: 10 }}>
+        <span className="small muted">1 porsiyon ({parts} porsiyonda 1) · bütün tarif {kcal(whole.kcal)} kcal</span>
+        <span className="rb kcal" style={{ width: 70, height: 70, flexShrink: 0 }}><b style={{ fontSize: 20 }}>{kcal(portion.kcal)}</b><small>KCAL</small></span>
+      </div>
       {step?.derece ? <span className="tag" style={{ alignSelf: 'flex-start', fontSize: 14 }}>{step.derece} °C</span> : null}
 
       {left != null && (

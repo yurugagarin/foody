@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { db } from '../db';
 import type { Attempt, Ingredient, Plate, Recipe } from '../types';
 import { stats, type Stats } from './score';
+import { portionOf, recipeTotals, type Totals } from './nutrition';
 
 /**
  * "Back" that always lands somewhere sensible: the previous screen inside the
@@ -90,6 +91,21 @@ export function usePlate(recipeId: string): [PlateState | null, (p: PlateState) 
     void db.plates.delete(recipeId);
   }, [recipeId]);
   return [loadedFor === recipeId ? plate : null, set, clear];
+}
+
+/** Every recipe's current Porsiyonum (grams and portions the user entered), by recipe id. */
+export function usePlates(): Map<string, Plate> | undefined {
+  return useLiveQuery(async () => new Map((await db.plates.toArray()).map((p) => [p.recipeId, p])), []);
+}
+
+/** How many portions the recipe is divided into right now (the user's choice, else the recipe's). */
+export function currentParts(recipe: Recipe, plate?: Pick<Plate, 'parts'> | null): number {
+  return plate?.parts || recipe.porsiyon || 1;
+}
+
+/** One portion as the user has it right now: their grams and their number of portions. */
+export function currentPortion(recipe: Recipe, lib: Map<string, Ingredient>, plate?: Pick<Plate, 'grams' | 'parts'> | null): Totals {
+  return portionOf(recipeTotals(recipe, lib, plate?.grams), currentParts(recipe, plate));
 }
 
 /** Has the user entered anything for this cooking yet? */

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useGoBack, useLibrary, useRecipes, copyText, useToast } from '../lib/hooks';
+import { currentPortion, useGoBack, useLibrary, usePlates, useRecipes, copyText, useToast } from '../lib/hooks';
 import { matchPantry, countsForPantry } from '../lib/pantry';
-import { perPortion } from '../lib/nutrition';
+
 import { AI_PROMPT } from '../lib/importer';
 import { KcalDot } from '../components/Badges';
 import { PhotoView } from '../components/Photo';
@@ -13,6 +13,7 @@ const KEY = 'foody:pantry';
 export function Pantry() {
   const lib = useLibrary();
   const all = useRecipes();
+  const plates = usePlates();
   const [have, setHave] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]')));
   const [toast, show] = useToast();
   const goBack = useGoBack();
@@ -28,7 +29,7 @@ export function Pantry() {
     return [...count.entries()].sort((a, b) => b[1] - a[1] || lib.get(a[0])!.ad.localeCompare(lib.get(b[0])!.ad, 'tr')).map(([id]) => lib.get(id)!);
   }, [lib, all]);
 
-  if (!lib || !all) return null;
+  if (!lib || !all || !plates) return null;
   const byId = new Map(all.map((r) => [r.recipe.id, r]));
   const results = matchPantry(all.map((r) => r.recipe), lib, have)
     .sort((a, b) => b.ratio - a.ratio || (byId.get(b.recipe.id)!.stats.avg ?? 0) - (byId.get(a.recipe.id)!.stats.avg ?? 0))
@@ -71,7 +72,7 @@ export function Pantry() {
                 <div style={{ height: 4, borderRadius: 4, background: 'var(--line)', overflow: 'hidden' }}><div style={{ height: 4, width: `${Math.round(m.ratio * 100)}%`, background: full ? 'var(--k)' : 'var(--gold)' }} /></div>
                 <span className="small" style={{ color: full ? 'var(--k)' : 'var(--muted)' }}>{full ? 'Hepsi var, hemen yapabilirsin' : `Eksik: ${m.missing.map((x) => lib.get(x)?.ad.toLocaleLowerCase('tr')).join(', ')}`}</span>
               </div>
-              <KcalDot value={perPortion(m.recipe, lib).kcal} />
+              <KcalDot value={currentPortion(m.recipe, lib, plates.get(m.recipe.id)).kcal} />
             </Link>
           );
         })}

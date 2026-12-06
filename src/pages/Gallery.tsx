@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useLibrary, useRecipes, type RecipeWithStats } from '../lib/hooks';
-import { perPortion, normName } from '../lib/nutrition';
+import { currentParts, currentPortion, useLibrary, usePlates, useRecipes, type RecipeWithStats } from '../lib/hooks';
+import { normName } from '../lib/nutrition';
 import { agoText, daysSince, weight, weightedPick } from '../lib/score';
 import { Brand } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { KcalDot } from '../components/Badges';
 import { PhotoView } from '../components/Photo';
-import type { Ingredient } from '../types';
+import type { Ingredient, Plate } from '../types';
 
 type Sort = 'sana' | 'puan' | 'kalori' | 'yeni';
 
@@ -24,6 +24,7 @@ const HEIGHTS = [230, 170, 200, 250, 180];
 export function Gallery() {
   const all = useRecipes();
   const lib = useLibrary();
+  const plates = usePlates();
   const [sort, setSort] = useState<Sort>('sana');
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -44,7 +45,7 @@ export function Gallery() {
       return hay.includes(nq);
     });
     const w = new Map(all.map((r, i) => [r.recipe.id, weights[i]]));
-    const kc = (r: RecipeWithStats) => perPortion(r.recipe, lib).kcal;
+    const kc = (r: RecipeWithStats) => currentPortion(r.recipe, lib, plates?.get(r.recipe.id)).kcal;
     const sorters: Record<Sort, (a: RecipeWithStats, b: RecipeWithStats) => number> = {
       sana: (a, b) => w.get(b.recipe.id)! - w.get(a.recipe.id)!,
       puan: (a, b) => (b.stats.avg ?? -1) - (a.stats.avg ?? -1),
@@ -52,9 +53,9 @@ export function Gallery() {
       yeni: (a, b) => b.recipe.createdAt - a.recipe.createdAt
     };
     return filtered.slice().sort(sorters[sort]);
-  }, [all, lib, q, cat, sort, weights]);
+  }, [all, lib, plates, q, cat, sort, weights]);
 
-  if (!all || !lib) return null;
+  if (!all || !lib || !plates) return null;
 
   return (
     <div className="page wide">
@@ -75,7 +76,7 @@ export function Gallery() {
           <span className="lab" style={{ position: 'absolute', top: 16, left: 16, color: 'var(--gold)', background: 'rgba(15,14,13,0.6)', padding: '6px 10px', borderRadius: 99 }}>Bugün ne yesem?</span>
           <span style={{ position: 'absolute', top: 14, right: 14 }} className="rb kcal">
             <span style={{ width: 76, height: 76, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <b style={{ fontSize: 22 }}>{Math.round(perPortion(pick.recipe, lib).kcal)}</b>
+              <b style={{ fontSize: 22 }}>{Math.round(currentPortion(pick.recipe, lib, plates.get(pick.recipe.id)).kcal)}</b>
               <small>KCAL</small>
             </span>
           </span>
@@ -123,7 +124,7 @@ export function Gallery() {
       ) : (
         <div className="masonry">
           {list.map((r, i) => (
-            <TileView key={r.recipe.id} r={r} lib={lib} h={HEIGHTS[i % HEIGHTS.length]} />
+            <TileView key={r.recipe.id} r={r} lib={lib} plate={plates.get(r.recipe.id)} h={HEIGHTS[i % HEIGHTS.length]} />
           ))}
         </div>
       )}
@@ -131,15 +132,15 @@ export function Gallery() {
   );
 }
 
-function TileView({ r, lib, h }: { r: RecipeWithStats; lib: Map<string, Ingredient>; h: number }) {
+function TileView({ r, lib, plate, h }: { r: RecipeWithStats; lib: Map<string, Ingredient>; plate?: Plate; h: number }) {
   return (
     <Link to={`/tarif/${r.recipe.id}`} className="tile">
       <PhotoView id={coverId(r)} thumb style={{ height: h }} empty={r.recipe.ad.charAt(0)} />
       <span className="score"><span className="gold">★</span> {score(r.stats.avg)}</span>
-      <KcalDot value={perPortion(r.recipe, lib).kcal} />
+      <KcalDot value={currentPortion(r.recipe, lib, plate).kcal} />
       <div className="cap scrim">
         <span className="sf" style={{ fontSize: 22, lineHeight: 1.02 }}>{r.recipe.ad}</span>
-        <span className="small muted">{r.stats.count} kez · {agoText(r.stats.last, undefined, r.stats.count)}</span>
+        <span className="small muted">{currentParts(r.recipe, plate)} porsiyon · {r.stats.count} kez · {agoText(r.stats.last, undefined, r.stats.count)}</span>
       </div>
     </Link>
   );

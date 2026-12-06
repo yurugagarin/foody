@@ -53,6 +53,7 @@ KURALLAR:
 - Tuz, karabiber gibi kalorisi önemsiz baharatlar için 100 g değerlerini 0 ver.
 - Yağ spreyi gibi sprey ürünlerin adında "sprey" geçsin; gramını sıkış sayısından hesapla (5 sıkış = 1 g) ve nota kaç sıkış olduğunu yaz.
 - Adımlarda süre (dakika) ve derece (°C) varsa ayrı alanlara koy.
+- Adımlarda malzemeyi adıyla an ve miktarını da yaz (ör. "Makarnayı (100 g) haşla", "Tavaya yağ spreyi sık (10 sprey)"); "yağ sık", "makarnayı koy" gibi miktarsız bırakma.
 - Tarifi daha önce yaptıysam ve konuştuysak "denemeler" alanına yaz, bilmiyorsan boş bırak.
 - "kontrol_toplam" alanına tarifin toplam kcal, protein, karb ve yağını yaz.
 

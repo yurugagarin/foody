@@ -8,6 +8,7 @@ import { matchPantry } from './pantry';
 import { applyImport, resolveIngredients, saveRecipe, addAttempt, updateAttempt } from './repo';
 import { db } from '../db';
 import { syncSeed } from './seed';
+import { ingredientsInStep } from './steps';
 import { isSpray, isSprayName, gramsToSprays, spraysToGrams, amountText } from './spray';
 import { runMigrations, swapIngredient, MUSAKKA, MUSAKKA_STEPS } from './migrations';
 import type { Ingredient } from '../types';
@@ -296,5 +297,26 @@ describe('spray products', () => {
     expect(gramsToSprays(spraysToGrams(7, 3), 3)).toBe(7);
     expect(amountText(true, 1.6, 5)).toBe('8 sprey');
     expect(amountText(false, 12.5, 5)).toBe('12,5 g');
+  });
+});
+
+describe('ingredients mentioned in a step', () => {
+  const items = ['Tavuk göğsü', 'Makarna', 'Domates', 'Domates salçası', 'Sarımsak', 'Yağ spreyi (zeytinyağı)', 'Speisequark %20 (Milbona, Lidl)', 'Kuru soğan', 'Un', 'Su', 'Zeytinyağı'].map((ad) => ({ id: ad, ad }));
+  const find = (t: string) => ingredientsInStep(t, items);
+
+  it('understands Turkish suffixes and softened endings', () => {
+    expect(find('Tavuğu kurula, sarımsağı ez.')).toEqual(['Tavuk göğsü', 'Sarımsak']);
+    expect(find('Makarnayı haşla.')).toEqual(['Makarna']);
+    expect(find('Tavaya sprey sık, soğanı kavur.')).toEqual(['Yağ spreyi (zeytinyağı)', 'Kuru soğan']);
+    expect(find("Quark'ı çırp.")).toEqual(['Speisequark %20 (Milbona, Lidl)']);
+    expect(find('Zeytinyağını koy.')).toEqual(['Zeytinyağı']);
+  });
+
+  it('tells tomato from tomato paste, and matches short names only as words', () => {
+    expect(find('Rendelenmiş domatesi ekle.')).toEqual(['Domates']);
+    expect(find('Biberi ve salçayı kavur.')).toEqual(['Domates salçası']);
+    expect(find('Whey, un ve kakaoyu karıştır, sıcak suyu ekle.')).toEqual(['Un', 'Su']);
+    expect(find('Yağlı kâğıt ser, unutma.')).toEqual([]);
+    expect(find('Tuzlu suda beklet.')).toEqual([]);
   });
 });
