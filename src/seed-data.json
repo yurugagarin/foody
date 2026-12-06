@@ -1078,6 +1078,215 @@
         "karb": 77.5,
         "yag": 19.4
       }
+    },
+    {
+      "kod": "patlican-musakka",
+      "ad": "Patlıcan Musakka (fırın patlıcan + tava kıyma)",
+      "kategori": "Ana yemek",
+      "porsiyon": 4,
+      "sure_dk": 60,
+      "kaynak": "Yapay zekâ sohbeti",
+      "etiketler": [
+        "yüksek protein",
+        "kızartmasız"
+      ],
+      "malzemeler": [
+        {
+          "ad": "Patlıcan",
+          "gram": 1000,
+          "her_100g": {
+            "kcal": 24,
+            "protein": 1.0,
+            "karb": 2.6,
+            "yag": 0.2
+          },
+          "not": "4 orta boy"
+        },
+        {
+          "ad": "Dana kıyma %13 yağlı",
+          "gram": 400,
+          "her_100g": {
+            "kcal": 195,
+            "protein": 19.5,
+            "karb": 0,
+            "yag": 13
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kuru soğan",
+          "gram": 200,
+          "her_100g": {
+            "kcal": 40,
+            "protein": 1.2,
+            "karb": 8,
+            "yag": 0.2
+          },
+          "not": "2 orta boy"
+        },
+        {
+          "ad": "Sivri biber",
+          "gram": 50,
+          "her_100g": {
+            "kcal": 25,
+            "protein": 1.0,
+            "karb": 4.5,
+            "yag": 0.3
+          },
+          "not": "2 adet"
+        },
+        {
+          "ad": "Domates",
+          "gram": 360,
+          "her_100g": {
+            "kcal": 18,
+            "protein": 0.9,
+            "karb": 3,
+            "yag": 0.2
+          },
+          "not": "3 orta boy, rendelenmiş"
+        },
+        {
+          "ad": "Domates salçası",
+          "gram": 20,
+          "her_100g": {
+            "kcal": 80,
+            "protein": 4,
+            "karb": 14,
+            "yag": 0.4
+          },
+          "not": "1 yemek kaşığı"
+        },
+        {
+          "ad": "Sarımsak",
+          "gram": 15,
+          "her_100g": {
+            "kcal": 140,
+            "protein": 6,
+            "karb": 28,
+            "yag": 0.5
+          },
+          "not": "3 diş"
+        },
+        {
+          "ad": "Yağ spreyi (zeytinyağı)",
+          "gram": 2,
+          "her_100g": {
+            "kcal": 820,
+            "protein": 0,
+            "karb": 0,
+            "yag": 91
+          },
+          "not": "yaklaşık 8 sıkış, tepsi + patlıcan + tava"
+        },
+        {
+          "ad": "Tuz",
+          "gram": 6,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Karabiber",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Pul biber",
+          "gram": 2,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kimyon",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": "yarım çay kaşığı"
+        },
+        {
+          "ad": "Su",
+          "gram": 100,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": "yarım su bardağı, sıcak"
+        }
+      ],
+      "adimlar": [
+        {
+          "sira": 1,
+          "metin": "Patlıcanları alacalı soyup iri küp doğra. Tuzlu suda beklet, sonra iyice kurula.",
+          "sure_dk": 20,
+          "derece_c": null
+        },
+        {
+          "sira": 2,
+          "metin": "Tepsiye yağlı kâğıt ser ve sprey sık. Patlıcanları tek kat yay, üzerlerine de sprey sık. Fırında pişir, yarısında bir kez karıştır.",
+          "sure_dk": 30,
+          "derece_c": 200
+        },
+        {
+          "sira": 3,
+          "metin": "Tavaya sprey sık, soğanı kavur.",
+          "sure_dk": 4,
+          "derece_c": null
+        },
+        {
+          "sira": 4,
+          "metin": "Kıymayı ekle, suyunu çekene kadar pişir.",
+          "sure_dk": 8,
+          "derece_c": null
+        },
+        {
+          "sira": 5,
+          "metin": "Biberi, sarımsağı ve salçayı ekleyip kavur.",
+          "sure_dk": 1,
+          "derece_c": null
+        },
+        {
+          "sira": 6,
+          "metin": "Rendelenmiş domatesi, baharatları ve sıcak suyu ekle. Kısık ateşte pişir.",
+          "sure_dk": 10,
+          "derece_c": null
+        },
+        {
+          "sira": 7,
+          "metin": "Fırından çıkan patlıcanları tavaya ekleyip karıştır. Kapağı kapalı pişir.",
+          "sure_dk": 8,
+          "derece_c": null
+        }
+      ],
+      "notlar": "Porsiyon başı (1/4): 308 kcal, 24 g protein, 16 g karbonhidrat, 14 g yağ. Ürün markaları belirtilmedi; değerler genel ürün değerleridir, kıyma %13 yağlı olarak hesaplandı.",
+      "denemeler": [],
+      "kontrol_toplam": {
+        "kcal": 1231,
+        "protein": 96,
+        "karb": 62,
+        "yag": 57
+      }
     }
   ]
 }

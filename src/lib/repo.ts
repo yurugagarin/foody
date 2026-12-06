@@ -3,7 +3,7 @@ import type { Attempt, Ingredient, Per100, Recipe, Step } from '../types';
 import type { DraftAttempt, DraftRecipe } from './importer';
 import { normName } from './nutrition';
 
-const STAPLE = /^(zeytinyağı|tereyağı|sıvı yağ|ayçiçek yağı|tuz|karabiber|pul biber|kimyon|kekik|nane|su|soda|maden suyu|karbonat|kabartma tozu|tatlandırıcı|sirke|baharat)/;
+const STAPLE = /^(zeytinyağı|yağ spreyi|tereyağı|sıvı yağ|ayçiçek yağı|tuz|karabiber|pul biber|kimyon|kekik|nane|su|soda|maden suyu|karbonat|kabartma tozu|tatlandırıcı|sirke|baharat)/;
 
 /** Things that are always at home and should not count in "Dolabımda ne var?". */
 export function isStapleName(ad: string): boolean {
