@@ -36,32 +36,47 @@ export function stemsOf(name: string): Stem[] {
   return out;
 }
 
-export function ingredientsInStep(text: string, items: { id: string; ad: string }[]): string[] {
+/** All words of a name (also short ones like "pul", "toz"), without brand, % and parentheses. */
+function nameWords(name: string): string[] {
+  return normName(name)
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/%\s*\d+([.,]\d+)?/g, ' ')
+    .replace(/[^a-zçğıöşü\s]/g, ' ')
+    .split(' ')
+    .filter(Boolean);
+}
+
+function wordMatches(w: string, stem: Stem): boolean {
+  return stem.variants.some((v) => w.startsWith(v)) || (w.length >= 5 && stem.token.endsWith(w));
+}
+
+function sameWord(w: string, nameWord: string): boolean {
+  return w === nameWord || (nameWord.length >= 4 && w.startsWith(nameWord.slice(0, Math.max(4, nameWord.length - 1))));
+}
+
+export function ingredientsInStep(text: string, items: { id: string; ad: string; gram?: number }[]): string[] {
   const words = normName(text)
     .split(/[^a-zçğıöşü']+/)
     .filter(Boolean)
     .map((w) => w.split("'")[0]);
-  const matched = new Map<string, Set<string>>();
-  for (const item of items) {
-    // Short one-word names (un, su, tuz) only match the word itself with a common suffix.
-    const short = normName(item.ad);
-    if (!short.includes(' ') && short.length <= 3) {
-      if (words.some((w) => w === short || SHORT_SUFFIXES.some((x) => w === short + x))) matched.set(item.id, new Set([short]));
-      continue;
+  const found = new Set<string>();
+  const info = items.map((item) => ({ item, stems: stemsOf(item.ad), words: nameWords(item.ad), short: normName(item.ad) }));
+  words.forEach((w, j) => {
+    for (const x of info) {
+      // Short one-word names (un, su, tuz) only match the word itself with a common suffix.
+      if (!x.short.includes(' ') && x.short.length <= 3 && (w === x.short || SHORT_SUFFIXES.some((s) => w === x.short + s))) found.add(x.item.id);
     }
-    for (const { token, variants } of stemsOf(item.ad)) {
-      if (words.some((w) => variants.some((v) => w.startsWith(v)) || (w.length >= 5 && token.endsWith(w)))) {
-        matched.set(item.id, (matched.get(item.id) ?? new Set()).add(token));
-      }
+    let cands = info.filter((x) => x.stems.some((st) => wordMatches(w, st)));
+    if (cands.length > 1) {
+      // Several ingredients share this word ("biber", "domates"): the words around it decide
+      // ("toz biberi" → Tatlı toz biber, "domates salçası" → Domates salçası) …
+      const near = [words[j - 1], words[j + 1]].filter(Boolean) as string[];
+      const qualified = cands.filter((x) => near.some((n) => x.words.some((nw) => sameWord(n, nw) && !x.stems.some((st) => wordMatches(w, st) && sameWord(n, st.token)))));
+      if (qualified.length) cands = qualified;
+      // … otherwise it is the main one: the ingredient used most ("biberi" → Kapya biber, not 2 g of paprika).
+      if (cands.length > 1) cands = [cands.reduce((a, b) => ((b.item.gram ?? 0) > (a.item.gram ?? 0) ? b : a))];
     }
-  }
-  // "Domates salçası" matched only through "domates" while "Domates" itself is there: it's the tomato.
-  const fullNames = new Map(items.filter((i) => matched.has(i.id)).map((i) => [normName(i.ad), i.id]));
-  return items
-    .filter((i) => {
-      const toks = matched.get(i.id);
-      if (!toks) return false;
-      return ![...toks].every((t) => fullNames.has(t) && fullNames.get(t) !== i.id);
-    })
-    .map((i) => i.id);
+    for (const x of cands) found.add(x.item.id);
+  });
+  return items.filter((i) => found.has(i.id)).map((i) => i.id);
 }

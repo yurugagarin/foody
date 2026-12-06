@@ -44,7 +44,7 @@ export function RecipeDetail() {
   const diff = Math.round(whole.kcal - usualWhole.kcal);
   const cover = recipe.kapakFotoId ?? sorted.find((a) => a.fotoId)?.fotoId;
   // The amounts each step uses, as entered this time ("Makarna · 100 g", "Yağ spreyi · 10 sprey").
-  const stepItems = recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '' }));
+  const stepItems = recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '', gram: m.gram }));
   const stepAmounts = (text: string) =>
     ingredientsInStep(text, stepItems).map((ingId) => {
       const ing = lib.get(ingId)!;

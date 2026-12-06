@@ -25,7 +25,8 @@ describe('importer', () => {
       'Kolay Yoğurt Cheesecake',
       'Tavuklu Makarna (kremasız)',
       'Tavuklu Mantarlı Makarna (Quark Soslu)',
-      'Patlıcan Musakka (fırın patlıcan + tava kıyma)'
+      'Patlıcan Musakka (fırın patlıcan + tava kıyma)',
+      'Tavuklu Sebze Çorbası'
     ]);
     for (const r of recipes) expect(Math.abs(draftTotals(r).kcal - r.kontrol!.kcal)).toBeLessThan(1);
     expect(recipes[1].birim).toBe('köfte');
@@ -134,7 +135,7 @@ describe('repo', () => {
     expect(names.filter((n) => n === 'Kakao').length).toBe(1);
     expect(names.filter((n) => n === 'Zeytinyağı').length).toBe(1);
     expect(ings.find((i) => i.ad === 'Zeytinyağı')?.temel).toBe(true);
-    expect(await db.recipes.count()).toBe(7);
+    expect(await db.recipes.count()).toBe(8);
     expect(await db.attempts.count()).toBe(4);
     expect(names.filter((n) => n === 'Makarna').length).toBe(1);
   });
@@ -196,7 +197,7 @@ describe('seed sync', () => {
   });
 
   it('adds only recipes the device has not received, and never brings back a deleted one', async () => {
-    expect(await syncSeed()).toBe(7);
+    expect(await syncSeed()).toBe(8);
     expect(await syncSeed()).toBe(0);
     const kofte = (await db.recipes.toArray()).find((r) => r.ad.startsWith('Lokanta'))!;
     await db.recipes.delete(kofte.id);
@@ -318,5 +319,15 @@ describe('ingredients mentioned in a step', () => {
     expect(find('Whey, un ve kakaoyu karıştır, sıcak suyu ekle.')).toEqual(['Un', 'Su']);
     expect(find('Yağlı kâğıt ser, unutma.')).toEqual([]);
     expect(find('Tuzlu suda beklet.')).toEqual([]);
+  });
+
+  it('decides shared words by the words around them, else the main ingredient', () => {
+    const soup = [['Kapya biber', 150], ['Tatlı toz biber', 2], ['Domates', 360], ['Domates salçası', 30]].map(([ad, gram]) => ({ id: ad as string, ad: ad as string, gram: gram as number }));
+    const f = (t: string) => ingredientsInStep(t, soup);
+    expect(f('Soğan, havuç ve biberi sotele.')).toEqual(['Kapya biber']);
+    expect(f('Salçayı ve tatlı toz biberi ekle.')).toEqual(['Tatlı toz biber', 'Domates salçası']);
+    expect(f('Kapya biberi doğra.')).toEqual(['Kapya biber']);
+    expect(f('Domates salçasını kavur.')).toEqual(['Domates salçası']);
+    expect(f('Rendelenmiş domatesi ekle.')).toEqual(['Domates']);
   });
 });

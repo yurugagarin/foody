@@ -1287,6 +1287,259 @@
         "karb": 62,
         "yag": 57
       }
+    },
+    {
+      "kod": "tavuklu-sebze-corbasi",
+      "ad": "Tavuklu Sebze Çorbası",
+      "kategori": "Çorba",
+      "porsiyon": 4,
+      "sure_dk": 35,
+      "kaynak": "Instagram (@guneycooks)",
+      "etiketler": [
+        "yüksek protein",
+        "meal prep"
+      ],
+      "malzemeler": [
+        {
+          "ad": "Tavuk göğsü",
+          "gram": 400,
+          "her_100g": {
+            "kcal": 110,
+            "protein": 23,
+            "karb": 0,
+            "yag": 1.5
+          },
+          "not": ""
+        },
+        {
+          "ad": "Patates",
+          "gram": 340,
+          "her_100g": {
+            "kcal": 77,
+            "protein": 2,
+            "karb": 17.5,
+            "yag": 0.1
+          },
+          "not": ""
+        },
+        {
+          "ad": "Havuç",
+          "gram": 120,
+          "her_100g": {
+            "kcal": 41,
+            "protein": 0.9,
+            "karb": 9.6,
+            "yag": 0.2
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kuru soğan",
+          "gram": 110,
+          "her_100g": {
+            "kcal": 40,
+            "protein": 1.2,
+            "karb": 8,
+            "yag": 0.2
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kapya biber",
+          "gram": 150,
+          "her_100g": {
+            "kcal": 31,
+            "protein": 1,
+            "karb": 6,
+            "yag": 0.3
+          },
+          "not": ""
+        },
+        {
+          "ad": "Domates salçası",
+          "gram": 30,
+          "her_100g": {
+            "kcal": 80,
+            "protein": 4,
+            "karb": 14,
+            "yag": 0.4
+          },
+          "not": ""
+        },
+        {
+          "ad": "Sarımsak",
+          "gram": 10,
+          "her_100g": {
+            "kcal": 149,
+            "protein": 6.4,
+            "karb": 33,
+            "yag": 0.5
+          },
+          "not": ""
+        },
+        {
+          "ad": "Zeytinyağı",
+          "gram": 10,
+          "her_100g": {
+            "kcal": 884,
+            "protein": 0,
+            "karb": 0,
+            "yag": 100
+          },
+          "not": ""
+        },
+        {
+          "ad": "Tereyağı",
+          "gram": 10,
+          "her_100g": {
+            "kcal": 717,
+            "protein": 0.9,
+            "karb": 0.1,
+            "yag": 81
+          },
+          "not": ""
+        },
+        {
+          "ad": "Su",
+          "gram": 800,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Maydanoz",
+          "gram": 15,
+          "her_100g": {
+            "kcal": 36,
+            "protein": 3,
+            "karb": 3.3,
+            "yag": 0.8
+          },
+          "not": ""
+        },
+        {
+          "ad": "Limon suyu",
+          "gram": 15,
+          "her_100g": {
+            "kcal": 22,
+            "protein": 0.4,
+            "karb": 6.9,
+            "yag": 0.2
+          },
+          "not": ""
+        },
+        {
+          "ad": "Tatlı toz biber",
+          "gram": 2,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kekik",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 276,
+            "protein": 9,
+            "karb": 27,
+            "yag": 7
+          },
+          "not": ""
+        },
+        {
+          "ad": "Defne yaprağı",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Tuz",
+          "gram": 5,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Karabiber",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        }
+      ],
+      "adimlar": [
+        {
+          "sira": 1,
+          "metin": "Patatesi (340 g), havucu (120 g), soğanı (110 g) ve kapya biberi (150 g) doğra.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 2,
+          "metin": "Tencerede zeytinyağını (10 g) ısıt; soğan, havuç ve biberi sotele.",
+          "sure_dk": 4,
+          "derece_c": null
+        },
+        {
+          "sira": 3,
+          "metin": "Domates salçasını (30 g), sarımsağı (10 g), tatlı toz biberi (2 g) ve kekiği (1 g) ekleyip kısa süre kavur.",
+          "sure_dk": 1,
+          "derece_c": null
+        },
+        {
+          "sira": 4,
+          "metin": "Patatesi, suyu (800 g), defne yaprağını (1 g), tuzu (5 g) ve karabiberi (1 g) ekle. Tavuk göğsünü (400 g) bütün halde yerleştir. Kapağı kapalı, tavuk tamamen pişip sebzeler yumuşayana kadar pişir.",
+          "sure_dk": 20,
+          "derece_c": null
+        },
+        {
+          "sira": 5,
+          "metin": "Tavukları ve defne yaprağını çıkar. Sebzeleri suyuyla blenderdan geçir.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 6,
+          "metin": "Tereyağını (10 g) ve didiklediğin tavukları tencereye ekle.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 7,
+          "metin": "Limon suyunu (15 g) ve doğranmış maydanozu (15 g) ekleyip bir taşım kaynat.",
+          "sure_dk": 2,
+          "derece_c": null
+        }
+      ],
+      "notlar": "Paylaşımda 1 porsiyon 290 kcal · 26 g protein · 24 g karbonhidrat · 9 g yağ yazıyor; buradaki gramlarla 263 kcal çıkıyor (fark yağda). Koyu gelirse sıcak suyla açabilirsin.",
+      "denemeler": [],
+      "kontrol_toplam": {
+        "kcal": 1052.0,
+        "protein": 105.2,
+        "karb": 98.1,
+        "yag": 25.7
+      }
     }
   ]
 }

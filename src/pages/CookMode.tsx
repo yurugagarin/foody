@@ -88,7 +88,7 @@ export function CookMode() {
     return <AmountRow key={ingId} ing={ing} usual={m.gram} g={g} perGram={perGram} note={m.not} onChange={(v) => setGram(ingId, v)} />;
   };
   // Ingredients this step mentions, with their amounts this time (editable).
-  const inStep = step ? ingredientsInStep(step.metin, recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '' }))) : [];
+  const inStep = step ? ingredientsInStep(step.metin, recipe.malzemeler.map((m) => ({ id: m.ingId, ad: lib.get(m.ingId)?.ad ?? '', gram: m.gram }))) : [];
   const parts = currentParts(recipe, plate);
   const portion = currentPortion(recipe, lib, plate);
   const whole = recipeTotals(recipe, lib, plate.grams);

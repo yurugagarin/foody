@@ -44,7 +44,7 @@ export const AI_PROMPT = `Bu tarif(ler)i kişisel tarif uygulamama aktarmak içi
 
 KURALLAR:
 - Sadece tek bir JSON kod bloğu ver, açıklama yazma.
-- Her malzeme GRAM cinsinden olsun ("1 adet", "1 diş", "1 yemek kaşığı", ml gibi ölçüleri yaklaşık grama çevir).
+- Her malzeme GRAM cinsinden olsun ("1 adet", "1 diş", "1 yemek kaşığı", ml gibi ölçüleri yaklaşık grama çevir). Notlarda ve adımlarda da kaşık, bardak, adet, avuç, diş gibi ölçü kullanma; sadece gram yaz (sprey ürünlerde sprey sayısı).
 - Bütün gramlar ÇİĞ / KURU ağırlık olsun.
 - Her malzeme için 100 gramdaki kcal, protein, karbonhidrat ve yağ değerlerini ver (ondalık için nokta).
 - Malzeme adları: Markadan markaya pek değişmeyen temel malzemeleri (makarna, tavuk göğsü, kıyma, pirinç, bulgur, yumurta, sebze, meyve, zeytinyağı, baharat) genel adıyla yaz (ör. "Makarna", "Tavuk göğsü"); markayı istersen nota yaz.
