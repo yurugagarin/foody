@@ -26,7 +26,8 @@ describe('importer', () => {
       'Tavuklu Makarna (kremasız)',
       'Tavuklu Mantarlı Makarna (Quark Soslu)',
       'Patlıcan Musakka (fırın patlıcan + tava kıyma)',
-      'Tavuklu Sebze Çorbası'
+      'Tavuklu Sebze Çorbası',
+      'Soya Soslu Tavuk'
     ]);
     for (const r of recipes) expect(Math.abs(draftTotals(r).kcal - r.kontrol!.kcal)).toBeLessThan(1);
     expect(recipes[1].birim).toBe('köfte');
@@ -135,7 +136,7 @@ describe('repo', () => {
     expect(names.filter((n) => n === 'Kakao').length).toBe(1);
     expect(names.filter((n) => n === 'Zeytinyağı').length).toBe(1);
     expect(ings.find((i) => i.ad === 'Zeytinyağı')?.temel).toBe(true);
-    expect(await db.recipes.count()).toBe(8);
+    expect(await db.recipes.count()).toBe(9);
     expect(await db.attempts.count()).toBe(4);
     expect(names.filter((n) => n === 'Makarna').length).toBe(1);
   });
@@ -197,7 +198,7 @@ describe('seed sync', () => {
   });
 
   it('adds only recipes the device has not received, and never brings back a deleted one', async () => {
-    expect(await syncSeed()).toBe(8);
+    expect(await syncSeed()).toBe(9);
     expect(await syncSeed()).toBe(0);
     const kofte = (await db.recipes.toArray()).find((r) => r.ad.startsWith('Lokanta'))!;
     await db.recipes.delete(kofte.id);

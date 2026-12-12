@@ -1540,6 +1540,176 @@
         "karb": 97.9,
         "yag": 17.5
       }
+    },
+    {
+      "kod": "soya-soslu-tavuk",
+      "ad": "Soya Soslu Tavuk",
+      "kategori": "Ana yemek",
+      "porsiyon": 1,
+      "sure_dk": 25,
+      "kaynak": "Yapay zekâ sohbeti",
+      "etiketler": [
+        "yüksek protein",
+        "düşük yağ"
+      ],
+      "malzemeler": [
+        {
+          "ad": "Tavuk göğsü",
+          "gram": 268,
+          "her_100g": {
+            "kcal": 110,
+            "protein": 23,
+            "karb": 0,
+            "yag": 1.2
+          },
+          "not": ""
+        },
+        {
+          "ad": "Soya sosu",
+          "gram": 30,
+          "her_100g": {
+            "kcal": 74,
+            "protein": 9,
+            "karb": 8.5,
+            "yag": 0.1
+          },
+          "not": "Marka belirtilmedi; etiket 100 ml = 74 kcal. 15 g marine, 15 g sos için"
+        },
+        {
+          "ad": "Un",
+          "gram": 6,
+          "her_100g": {
+            "kcal": 348,
+            "protein": 10,
+            "karb": 72,
+            "yag": 1
+          },
+          "not": "3 g marine, 3 g sos için"
+        },
+        {
+          "ad": "Bal",
+          "gram": 7,
+          "her_100g": {
+            "kcal": 304,
+            "protein": 0.3,
+            "karb": 82,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Elma sirkesi",
+          "gram": 15,
+          "her_100g": {
+            "kcal": 21,
+            "protein": 0,
+            "karb": 0.9,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Kuru soğan",
+          "gram": 50,
+          "her_100g": {
+            "kcal": 40,
+            "protein": 1.2,
+            "karb": 8,
+            "yag": 0.2
+          },
+          "not": ""
+        },
+        {
+          "ad": "Sivri biber",
+          "gram": 40,
+          "her_100g": {
+            "kcal": 25,
+            "protein": 1,
+            "karb": 4.5,
+            "yag": 0.3
+          },
+          "not": ""
+        },
+        {
+          "ad": "Pul biber",
+          "gram": 2,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Su",
+          "gram": 50,
+          "her_100g": {
+            "kcal": 0,
+            "protein": 0,
+            "karb": 0,
+            "yag": 0
+          },
+          "not": ""
+        },
+        {
+          "ad": "Yağ spreyi (zeytinyağı)",
+          "gram": 1,
+          "her_100g": {
+            "kcal": 820,
+            "protein": 0,
+            "karb": 0,
+            "yag": 91
+          },
+          "not": "5 sprey (3 tavuk, 2 sebze)"
+        }
+      ],
+      "adimlar": [
+        {
+          "sira": 1,
+          "metin": "Tavuk göğsünü (268 g) kuşbaşı doğra. Soya sosu (15 g) ve un (3 g) ile iyice karıştırıp beklet.",
+          "sure_dk": 10,
+          "derece_c": null
+        },
+        {
+          "sira": 2,
+          "metin": "Tavuk beklerken sosu hazırla: soya sosu (15 g), un (3 g), su (50 g), bal (7 g), elma sirkesi (15 g) ve pul biberi (2 g) topak kalmayacak şekilde çırp.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 3,
+          "metin": "Sivri biberi (40 g) ve soğanı (50 g) ince şerit doğra.",
+          "sure_dk": null,
+          "derece_c": null
+        },
+        {
+          "sira": 4,
+          "metin": "Tavayı en yüksek ateşte duman çıkana kadar ısıt, yağ spreyi sık (3 sprey). Tavuğu (268 g) tek kat diz, 2 dakika dokunmadan pişir, çevirip 2–3 dakika daha pişir ve tabağa al.",
+          "sure_dk": 5,
+          "derece_c": null
+        },
+        {
+          "sira": 5,
+          "metin": "Aynı tavaya yağ spreyi sık (2 sprey). Sivri biber (40 g) ve soğanı (50 g) yüksek ateşte diri kalacak şekilde çevir.",
+          "sure_dk": 3,
+          "derece_c": null
+        },
+        {
+          "sira": 6,
+          "metin": "Tavuğu tavaya geri koy. Sosu (140 g) tekrar karıştırıp dök, unun çiğ tadı gidip sos koyulaşana kadar karıştırarak pişir.",
+          "sure_dk": 3,
+          "derece_c": null
+        }
+      ],
+      "notlar": "Makarnanın yanında ayrı servis edilir. Un yerine mısır nişastası (Speisestärke / Maisstärke) kullanılırsa sos daha parlak olur; mısır unu (Maismehl) kullanılmaz. Karbonhidratı azaltmak için bal yerine tatlandırıcı kullanılabilir. Yağ spreyi toplam 5 sprey.",
+      "denemeler": [],
+      "kontrol_toplam": {
+        "kcal": 400.5,
+        "protein": 66.0,
+        "karb": 18.5,
+        "yag": 4.4
+      }
     }
   ]
 }
